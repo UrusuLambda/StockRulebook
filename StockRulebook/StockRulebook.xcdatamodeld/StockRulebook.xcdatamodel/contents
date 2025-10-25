@@ -1,9 +1,93 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="1" systemVersion="11A491" minimumToolsVersion="Automatic" sourceLanguage="Swift" usedWithCloudKit="false" userDefinedModelVersionIdentifier="">
-    <entity name="Item" representedClassName="Item" syncable="YES" codeGenerationType="class">
-        <attribute name="timestamp" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="23507" systemVersion="24F5027e" minimumToolsVersion="Automatic" sourceLanguage="Swift" usedWithCloudKit="false" userDefinedModelVersionIdentifier="">
+
+    <!-- ポリシー/ルールエンティティ -->
+    <entity name="RulePolicy" representedClassName="RulePolicy" syncable="YES" codeGenerationType="class">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="title" attributeType="String"/>
+        <attribute name="ruleDescription" optional="YES" attributeType="String"/>
+        <attribute name="category" attributeType="String"/>
+        <attribute name="isActive" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
+        <attribute name="isFailed" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="isPreset" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="createdAt" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="updatedAt" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="tags" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Tag" inverseName="rules" inverseEntity="Tag"/>
+        <relationship name="trades" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Trade" inverseName="appliedRules" inverseEntity="Trade"/>
+        <relationship name="reflections" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="Reflection" inverseName="relatedRule" inverseEntity="Reflection"/>
+        <relationship name="memos" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="RuleMemo" inverseName="relatedRule" inverseEntity="RuleMemo"/>
     </entity>
+
+    <!-- ルールメモエンティティ -->
+    <entity name="RuleMemo" representedClassName="RuleMemo" syncable="YES" codeGenerationType="class">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="content" attributeType="String"/>
+        <attribute name="memoDate" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="createdAt" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="updatedAt" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="relatedRule" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RulePolicy" inverseName="memos" inverseEntity="RulePolicy"/>
+    </entity>
+
+    <!-- 取引記録エンティティ -->
+    <entity name="Trade" representedClassName="Trade" syncable="YES" codeGenerationType="class">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="stockName" attributeType="String"/>
+        <attribute name="stockCode" optional="YES" attributeType="String"/>
+        <attribute name="tradeType" attributeType="String"/>
+        <attribute name="amount" attributeType="Decimal" defaultValueString="0"/>
+        <attribute name="quantity" optional="YES" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="price" optional="YES" attributeType="Decimal" defaultValueString="0"/>
+        <attribute name="tradeDate" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="memo" optional="YES" attributeType="String"/>
+        <attribute name="currentPrice" optional="YES" attributeType="Decimal" defaultValueString="0"/>
+        <attribute name="saleDate" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="salePrice" optional="YES" attributeType="Decimal" defaultValueString="0"/>
+        <attribute name="saleQuantity" optional="YES" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="saleAmount" optional="YES" attributeType="Decimal" defaultValueString="0"/>
+        <attribute name="isShortSale" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="createdAt" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="updatedAt" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="appliedRules" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="RulePolicy" inverseName="trades" inverseEntity="RulePolicy"/>
+        <relationship name="reflections" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="Reflection" inverseName="relatedTrade" inverseEntity="Reflection"/>
+        <relationship name="pairedTrade" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Trade" inverseName="pairedTrade" inverseEntity="Trade"/>
+    </entity>
+
+    <!-- タグエンティティ -->
+    <entity name="Tag" representedClassName="Tag" syncable="YES" codeGenerationType="class">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="name" attributeType="String"/>
+        <attribute name="colorHex" optional="YES" attributeType="String"/>
+        <attribute name="createdAt" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="rules" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="RulePolicy" inverseName="tags" inverseEntity="RulePolicy"/>
+    </entity>
+
+    <!-- 振り返り/日記エンティティ -->
+    <entity name="Reflection" representedClassName="Reflection" syncable="YES" codeGenerationType="class">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="content" attributeType="String"/>
+        <attribute name="reflectionDate" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="createdAt" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="updatedAt" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="relatedRule" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RulePolicy" inverseName="reflections" inverseEntity="RulePolicy"/>
+        <relationship name="relatedTrade" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Trade" inverseName="reflections" inverseEntity="Trade"/>
+    </entity>
+
+    <!-- ユーザー設定エンティティ -->
+    <entity name="UserSettings" representedClassName="UserSettings" syncable="YES" codeGenerationType="class">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="hasCompletedTutorial" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="investmentStyle" optional="YES" attributeType="String"/>
+        <attribute name="selectedPolicies" optional="YES" attributeType="Transformable" customClassName="[String]"/>
+        <attribute name="createdAt" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="updatedAt" attributeType="Date" usesScalarValueType="NO"/>
+    </entity>
+
     <elements>
-        <element name="Item" positionX="-63" positionY="-18" width="128" height="44"/>
+        <element name="RulePolicy" positionX="-63" positionY="-18" width="128" height="224"/>
+        <element name="RuleMemo" positionX="-270" positionY="180" width="128" height="119"/>
+        <element name="Trade" positionX="160" positionY="-18" width="128" height="224"/>
+        <element name="Tag" positionX="-63" positionY="252" width="128" height="89"/>
+        <element name="Reflection" positionX="160" positionY="252" width="128" height="134"/>
+        <element name="UserSettings" positionX="-270" positionY="-18" width="128" height="119"/>
     </elements>
 </model>

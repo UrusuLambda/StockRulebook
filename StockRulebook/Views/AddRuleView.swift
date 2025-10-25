@@ -1,0 +1,292 @@
+//
+//  AddRuleView.swift
+//  StockRulebook
+//
+//  Created by ThothChildren on 2025/10/25.
+//
+
+import SwiftUI
+
+struct AddRuleView: View {
+    @Environment(\.dismiss) var dismiss
+    @StateObject private var ruleRepository = RulePolicyRepository()
+
+    @State private var title = ""
+    @State private var ruleDescription = ""
+    @State private var category = "テクニカル分析"
+    @State private var selectedTags: Set<String> = []
+    @State private var showTagInput = false
+    @State private var newTag = ""
+    @State private var showCategorySelector = false
+
+    let categories: [(name: String, icon: String)] = [
+        ("テクニカル分析", "chart.line.uptrend.xyaxis"),
+        ("ファンダメンタルズ", "building.columns"),
+        ("アノマリー", "sparkles"),
+        ("リスク管理", "shield.checkered"),
+        ("成長株", "chart.bar.xaxis.ascending.badge.clock"),
+        ("バリュー株", "tag"),
+        ("株主優待・配当", "gift"),
+        ("イベントドリブン", "calendar.badge.clock"),
+        ("セクター戦略", "square.grid.2x2"),
+        ("モメンタム", "flame"),
+        ("逆張り", "arrow.triangle.2.circlepath"),
+        ("スイングトレード", "waveform.path.ecg"),
+        ("長期投資", "clock.arrow.circlepath"),
+        ("小型株", "s.square"),
+        ("大型株", "l.square"),
+        ("テーマ株", "lightbulb.max"),
+        ("投資手法", "brain.head.profile"),
+        ("その他", "ellipsis.circle")
+    ]
+
+    var body: some View {
+        ZStack {
+            Color.white.ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                HStack {
+                    Button(action: { dismiss() }) {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 18, weight: .medium))
+                            .foregroundColor(.gray.opacity(0.6))
+                    }
+
+                    Spacer()
+
+                    Text("ルールを追加")
+                        .font(.system(size: 18, weight: .semibold))
+                        .tracking(0.5)
+
+                    Spacer()
+
+                    Button(action: { saveRule() }) {
+                        Text("保存")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundColor(canSave ? .blue : .gray.opacity(0.4))
+                    }
+                    .disabled(!canSave)
+                }
+                .padding()
+                .background(Color.white)
+                .overlay(
+                    Rectangle()
+                        .frame(height: 1)
+                        .foregroundColor(Color.gray.opacity(0.1)),
+                    alignment: .bottom
+                )
+
+                ScrollView {
+                    VStack(spacing: 24) {
+                        Image(systemName: "lightbulb")
+                            .font(.system(size: 56, weight: .thin))
+                            .foregroundColor(.blue.opacity(0.3))
+                            .padding(.top, 20)
+
+                        VStack(spacing: 20) {
+                            StylishTextField(
+                                label: "タイトル",
+                                text: $title,
+                                placeholder: "例: RSI30以下で買い"
+                            )
+
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text("カテゴリー")
+                                    .font(.system(size: 13, weight: .medium))
+                                    .foregroundColor(.gray.opacity(0.7))
+                                    .tracking(0.5)
+
+                                Button(action: { showCategorySelector = true }) {
+                                    HStack(spacing: 12) {
+                                        if let categoryData = categories.first(where: { $0.name == category }) {
+                                            Image(systemName: categoryData.icon)
+                                                .font(.system(size: 18))
+                                                .foregroundColor(.blue.opacity(0.7))
+                                        }
+
+                                        Text(category)
+                                            .font(.system(size: 16, weight: .regular))
+                                            .foregroundColor(.black)
+                                            .tracking(0.3)
+
+                                        Spacer()
+
+                                        Image(systemName: "chevron.right")
+                                            .font(.system(size: 12, weight: .medium))
+                                            .foregroundColor(.gray.opacity(0.4))
+                                    }
+                                    .padding()
+                                    .background(Color.white)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 10)
+                                            .stroke(Color.gray.opacity(0.15), lineWidth: 1.5)
+                                    )
+                                    .cornerRadius(10)
+                                }
+                            }
+
+                            StylishTextEditor(
+                                label: "説明",
+                                text: $ruleDescription,
+                                placeholder: "ルールの詳細を記入...",
+                                minHeight: 150
+                            )
+
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text("タグ（任意）")
+                                    .font(.system(size: 13, weight: .medium))
+                                    .foregroundColor(.gray.opacity(0.7))
+                                    .tracking(0.5)
+
+                                FlowLayout(spacing: 8) {
+                                    ForEach(Array(selectedTags), id: \.self) { tag in
+                                        TagChip(tag: tag) {
+                                            selectedTags.remove(tag)
+                                        }
+                                    }
+
+                                    Button(action: { showTagInput = true }) {
+                                        HStack(spacing: 4) {
+                                            Image(systemName: "plus")
+                                                .font(.system(size: 12))
+                                            Text("タグを追加")
+                                                .font(.system(size: 13))
+                                        }
+                                        .foregroundColor(.blue.opacity(0.7))
+                                        .padding(.horizontal, 12)
+                                        .padding(.vertical, 6)
+                                        .background(Color.blue.opacity(0.05))
+                                        .cornerRadius(16)
+                                    }
+                                }
+                            }
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 40)
+                    }
+                }
+            }
+        }
+        .alert("タグを追加", isPresented: $showTagInput) {
+            TextField("タグ名", text: $newTag)
+            Button("キャンセル", role: .cancel) {}
+            Button("追加") {
+                if !newTag.isEmpty {
+                    selectedTags.insert(newTag)
+                    newTag = ""
+                }
+            }
+        }
+        .fullScreenCover(isPresented: $showCategorySelector) {
+            CategorySelectorView(selectedCategory: $category, categories: categories)
+        }
+    }
+
+    private var canSave: Bool {
+        !title.isEmpty
+    }
+
+    private func saveRule() {
+        _ = ruleRepository.createRule(
+            title: title,
+            description: ruleDescription,
+            category: category,
+            isPreset: false
+        )
+        dismiss()
+    }
+}
+
+struct CategorySelectorView: View {
+    @Environment(\.dismiss) var dismiss
+    @Binding var selectedCategory: String
+    let categories: [(name: String, icon: String)]
+
+    let columns = [
+        GridItem(.flexible()),
+        GridItem(.flexible()),
+        GridItem(.flexible())
+    ]
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.3)
+                .ignoresSafeArea()
+                .onTapGesture {
+                    dismiss()
+                }
+
+            VStack(spacing: 0) {
+                HStack {
+                    Spacer()
+
+                    Text("カテゴリーを選択")
+                        .font(.system(size: 18, weight: .semibold))
+                        .tracking(0.5)
+
+                    Spacer()
+                }
+                .padding()
+                .background(Color.white)
+                .overlay(
+                    Rectangle()
+                        .frame(height: 1)
+                        .foregroundColor(Color.gray.opacity(0.1)),
+                    alignment: .bottom
+                )
+
+                ScrollView {
+                    LazyVGrid(columns: columns, spacing: 16) {
+                        ForEach(categories, id: \.name) { category in
+                            CategoryCard(
+                                name: category.name,
+                                icon: category.icon,
+                                isSelected: selectedCategory == category.name
+                            )
+                            .onTapGesture {
+                                selectedCategory = category.name
+                                dismiss()
+                            }
+                        }
+                    }
+                    .padding(20)
+                }
+                .background(Color.white)
+            }
+            .frame(maxWidth: 600, maxHeight: 700)
+            .cornerRadius(20)
+            .shadow(color: Color.black.opacity(0.2), radius: 30, x: 0, y: 10)
+            .padding(20)
+        }
+    }
+}
+
+struct CategoryCard: View {
+    let name: String
+    let icon: String
+    let isSelected: Bool
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.system(size: 32, weight: .light))
+                .foregroundColor(isSelected ? .blue.opacity(0.8) : .gray.opacity(0.6))
+
+            Text(name)
+                .font(.system(size: 13, weight: .medium))
+                .tracking(0.3)
+                .foregroundColor(isSelected ? .blue.opacity(0.8) : .black)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 100)
+        .background(isSelected ? Color.blue.opacity(0.08) : Color.white)
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(isSelected ? Color.blue.opacity(0.5) : Color.gray.opacity(0.15), lineWidth: isSelected ? 2 : 1.5)
+        )
+        .cornerRadius(12)
+    }
+}
