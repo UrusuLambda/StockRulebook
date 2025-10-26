@@ -10,6 +10,7 @@ import SwiftUI
 struct AddReflectionView: View {
     @Environment(\.dismiss) var dismiss
     @StateObject private var reflectionRepository = ReflectionRepository()
+    @StateObject private var interstitialAd = Interstitial()
 
     @State private var content = ""
     @State private var reflectionDate = Date()
@@ -31,14 +32,14 @@ struct AddReflectionView: View {
 
                     Spacer()
 
-                    Text("日記を記録")
+                    Text(NSLocalizedString("日記を記録", comment: ""))
                         .font(.system(size: 18, weight: .semibold))
                         .tracking(0.5)
 
                     Spacer()
 
                     Button(action: { saveReflection() }) {
-                        Text("保存")
+                        Text(NSLocalizedString("保存", comment: ""))
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundColor(canSave ? .blue : .gray.opacity(0.4))
                     }
@@ -61,17 +62,17 @@ struct AddReflectionView: View {
                             .padding(.top, 20)
 
                         VStack(spacing: 20) {
-                            StylishDatePicker(selectedDate: $reflectionDate, label: "日付")
+                            StylishDatePicker(selectedDate: $reflectionDate, label: NSLocalizedString("日付", comment: ""))
 
                             StylishTextEditor(
-                                label: "内容",
+                                label: NSLocalizedString("内容", comment: ""),
                                 text: $content,
-                                placeholder: "今日の投資について振り返る...",
+                                placeholder: NSLocalizedString("今日の投資について振り返る...", comment: ""),
                                 minHeight: 200
                             )
 
                             VStack(alignment: .leading, spacing: 10) {
-                                Text("タグ（任意）")
+                                Text(NSLocalizedString("タグ（任意）", comment: ""))
                                     .font(.system(size: 13, weight: .medium))
                                     .foregroundColor(.gray.opacity(0.7))
                                     .tracking(0.5)
@@ -87,7 +88,7 @@ struct AddReflectionView: View {
                                         HStack(spacing: 4) {
                                             Image(systemName: "plus")
                                                 .font(.system(size: 12))
-                                            Text("タグを追加")
+                                            Text(NSLocalizedString("タグを追加", comment: ""))
                                                 .font(.system(size: 13))
                                         }
                                         .foregroundColor(.purple.opacity(0.7))
@@ -105,14 +106,20 @@ struct AddReflectionView: View {
                 }
             }
         }
-        .alert("タグを追加", isPresented: $showTagInput) {
-            TextField("タグ名", text: $newTag)
-            Button("キャンセル", role: .cancel) {}
-            Button("追加") {
+        .alert(NSLocalizedString("タグを追加", comment: ""), isPresented: $showTagInput) {
+            TextField(NSLocalizedString("タグ名", comment: ""), text: $newTag)
+            Button(NSLocalizedString("キャンセル", comment: ""), role: .cancel) {}
+            Button(NSLocalizedString("追加", comment: "")) {
                 if !newTag.isEmpty {
                     selectedTags.insert(newTag)
                     newTag = ""
                 }
+            }
+        }
+        .onAppear {
+            // 広告をロード（プレミアムユーザーでない場合のみ）
+            if !RevenueCatManager.shared.isPremium {
+                interstitialAd.loadInterstitial()
             }
         }
     }
@@ -126,6 +133,18 @@ struct AddReflectionView: View {
             content: content,
             reflectionDate: reflectionDate
         )
-        dismiss()
+
+        // プレミアムユーザーでない場合、広告を表示
+        if !RevenueCatManager.shared.isPremium {
+            if interstitialAd.interstitialAdLoaded {
+                interstitialAd.presentInterstitial {
+                    dismiss()
+                }
+            } else {
+                dismiss()
+            }
+        } else {
+            dismiss()
+        }
     }
 }

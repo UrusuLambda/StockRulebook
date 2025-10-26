@@ -55,6 +55,40 @@ class UserSettingsRepository: ObservableObject {
         save()
     }
 
+    func updateMonthlyFocus(_ focus: String) {
+        let settings = getOrCreateSettings()
+        settings.monthlyFocus = focus
+        settings.updatedAt = Date()
+        save()
+    }
+
+    func updateMarketSituation(_ situation: String) {
+        let settings = getOrCreateSettings()
+        settings.marketSituation = situation
+        settings.updatedAt = Date()
+        save()
+    }
+
+    func updateCodeTitle(_ title: String) {
+        let settings = getOrCreateSettings()
+        // Core Data needs to regenerate - temporarily use setValue
+        settings.setValue(title, forKey: "codeTitle")
+        settings.updatedAt = Date()
+        save()
+    }
+
+    func getSettings() -> UserSettings? {
+        let request: NSFetchRequest<UserSettings> = UserSettings.fetchRequest()
+
+        do {
+            let settings = try viewContext.fetch(request)
+            return settings.first
+        } catch {
+            print("Error fetching settings: \(error)")
+            return nil
+        }
+    }
+
     private func save() {
         PersistenceController.shared.save()
     }

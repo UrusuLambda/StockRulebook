@@ -6,6 +6,13 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		4A48E2B32EAE695300E94595 /* ReceiptParser in Frameworks */ = {isa = PBXBuildFile; productRef = 4A48E2B22EAE695300E94595 /* ReceiptParser */; };
+		4A48E2B52EAE695300E94595 /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = 4A48E2B42EAE695300E94595 /* RevenueCat */; };
+		4A48E2B72EAE695300E94595 /* RevenueCatUI in Frameworks */ = {isa = PBXBuildFile; productRef = 4A48E2B62EAE695300E94595 /* RevenueCatUI */; };
+		4A48E2BA2EAE698100E94595 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 4A48E2B92EAE698100E94595 /* GoogleMobileAds */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		4A48DE7F2EACBDA500E94595 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -29,9 +36,22 @@
 		4A48DE882EACBDA500E94595 /* StockRulebookUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StockRulebookUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		4A48E2BC2EAE6A6E00E94595 /* Exceptions for "StockRulebook" folder in "StockRulebook" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 4A48DE6B2EACBDA100E94595 /* StockRulebook */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		4A48DE6E2EACBDA100E94595 /* StockRulebook */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				4A48E2BC2EAE6A6E00E94595 /* Exceptions for "StockRulebook" folder in "StockRulebook" target */,
+			);
 			path = StockRulebook;
 			sourceTree = "<group>";
 		};
@@ -52,6 +72,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4A48E2BA2EAE698100E94595 /* GoogleMobileAds in Frameworks */,
+				4A48E2B52EAE695300E94595 /* RevenueCat in Frameworks */,
+				4A48E2B32EAE695300E94595 /* ReceiptParser in Frameworks */,
+				4A48E2B72EAE695300E94595 /* RevenueCatUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -112,6 +136,10 @@
 			);
 			name = StockRulebook;
 			packageProductDependencies = (
+				4A48E2B22EAE695300E94595 /* ReceiptParser */,
+				4A48E2B42EAE695300E94595 /* RevenueCat */,
+				4A48E2B62EAE695300E94595 /* RevenueCatUI */,
+				4A48E2B92EAE698100E94595 /* GoogleMobileAds */,
 			);
 			productName = StockRulebook;
 			productReference = 4A48DE6C2EACBDA100E94595 /* StockRulebook.app */;
@@ -187,14 +215,19 @@
 				};
 			};
 			buildConfigurationList = 4A48DE672EACBDA100E94595 /* Build configuration list for PBXProject "StockRulebook" */;
-			developmentRegion = en;
+			developmentRegion = ja;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
 				Base,
+				ja,
 			);
 			mainGroup = 4A48DE632EACBDA100E94595;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				4A48E2B12EAE695300E94595 /* XCRemoteSwiftPackageReference "purchases-ios" */,
+				4A48E2B82EAE698100E94595 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 4A48DE6D2EACBDA100E94595 /* Products */;
 			projectDirPath = "";
@@ -329,6 +362,7 @@
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = Debug;
@@ -386,6 +420,7 @@
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
@@ -400,6 +435,7 @@
 				DEVELOPMENT_TEAM = 8P7FV9JQ9Z;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = StockRulebook/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = StockRulebook;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -431,6 +467,7 @@
 				DEVELOPMENT_TEAM = 8P7FV9JQ9Z;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = StockRulebook/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = StockRulebook;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -564,6 +601,48 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		4A48E2B12EAE695300E94595 /* XCRemoteSwiftPackageReference "purchases-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/RevenueCat/purchases-ios";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.45.0;
+			};
+		};
+		4A48E2B82EAE698100E94595 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.12.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		4A48E2B22EAE695300E94595 /* ReceiptParser */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4A48E2B12EAE695300E94595 /* XCRemoteSwiftPackageReference "purchases-ios" */;
+			productName = ReceiptParser;
+		};
+		4A48E2B42EAE695300E94595 /* RevenueCat */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4A48E2B12EAE695300E94595 /* XCRemoteSwiftPackageReference "purchases-ios" */;
+			productName = RevenueCat;
+		};
+		4A48E2B62EAE695300E94595 /* RevenueCatUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4A48E2B12EAE695300E94595 /* XCRemoteSwiftPackageReference "purchases-ios" */;
+			productName = RevenueCatUI;
+		};
+		4A48E2B92EAE698100E94595 /* GoogleMobileAds */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4A48E2B82EAE698100E94595 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
+			productName = GoogleMobileAds;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 4A48DE642EACBDA100E94595 /* Project object */;
 }

@@ -15,94 +15,95 @@ struct RulesView: View {
     @State private var failedRules: [RulePolicy] = []
     @State private var selectedRule: RulePolicy?
     @State private var showAddRule = false
-    @State private var showSearch = false
     @State private var searchText = ""
-    @State private var searchResults: [RulePolicy] = []
+    @State private var selectedCategory = "全て"
+
+    let categories = ["全て", "テクニカル分析", "ファンダメンタルズ", "リスク管理", "エントリー", "利確", "損切り", "ポジションサイジング", "成長株", "バリュー株", "株主優待・配当", "アノマリー", "イベントドリブン", "セクター戦略", "モメンタム", "逆張り", "スイングトレード", "長期投資", "小型株", "大型株", "テーマ株", "メンタル", "投資手法", "その他"]
 
     var body: some View {
         ZStack {
             VStack(spacing: 0) {
-                if !showSearch {
-                    VStack(spacing: 20) {
-                        InvestmentSummaryCard(totalProfit: tradeRepository.calculateTotalProfit())
+                // Search and Filter Section
+                VStack(spacing: 16) {
+                    // Search Bar
+                    HStack {
+                        Image(systemName: "magnifyingglass")
+                            .foregroundColor(.gray.opacity(0.5))
 
-                        HStack(spacing: 0) {
-                            TabButton(title: "有効", isSelected: selectedTab == 0) {
-                                selectedTab = 0
-                            }
+                        TextField(NSLocalizedString("ルール・ポリシーを検索", comment: ""), text: $searchText)
+                            .font(.system(size: 16))
 
-                            TabButton(title: "失敗", isSelected: selectedTab == 1) {
-                                selectedTab = 1
+                        if !searchText.isEmpty {
+                            Button(action: {
+                                searchText = ""
+                            }) {
+                                Image(systemName: "xmark.circle.fill")
+                                    .foregroundColor(.gray.opacity(0.5))
                             }
                         }
-                        .background(Color.gray.opacity(0.05))
-                        .cornerRadius(10)
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 60)
-                }
+                    .padding(12)
+                    .background(Color.gray.opacity(0.05))
+                    .cornerRadius(10)
 
-                if showSearch {
-                    VStack(spacing: 16) {
-                        HStack {
-                            Button(action: {
-                                showSearch = false
-                                searchText = ""
-                                searchResults = []
-                            }) {
-                                Image(systemName: "chevron.left")
-                                    .font(.system(size: 18, weight: .semibold))
-                                    .foregroundColor(.blue)
-                            }
-
-                            HStack {
-                                Image(systemName: "magnifyingglass")
-                                    .foregroundColor(.gray.opacity(0.5))
-
-                                TextField("ルール・ポリシーを検索", text: $searchText)
-                                    .font(.system(size: 16))
-                                    .onChange(of: searchText) { newValue in
-                                        performSearch(query: newValue)
-                                    }
-
-                                if !searchText.isEmpty {
-                                    Button(action: {
-                                        searchText = ""
-                                        searchResults = []
-                                    }) {
-                                        Image(systemName: "xmark.circle.fill")
-                                            .foregroundColor(.gray.opacity(0.5))
-                                    }
+                    // Category Filter
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(categories, id: \.self) { category in
+                                Button(action: {
+                                    selectedCategory = category
+                                }) {
+                                    Text(NSLocalizedString(category, comment: ""))
+                                        .font(.system(size: 13, weight: .medium))
+                                        .foregroundColor(selectedCategory == category ? .white : .gray.opacity(0.7))
+                                        .padding(.horizontal, 12)
+                                        .padding(.vertical, 6)
+                                        .background(
+                                            selectedCategory == category ?
+                                            Color.blue : Color.gray.opacity(0.1)
+                                        )
+                                        .cornerRadius(16)
                                 }
                             }
-                            .padding(12)
-                            .background(Color.gray.opacity(0.05))
-                            .cornerRadius(10)
                         }
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 60)
 
-                    if searchResults.isEmpty && !searchText.isEmpty {
+                    // Tab Selection
+                    HStack(spacing: 0) {
+                        TabButton(title: NSLocalizedString("有効", comment: ""), isSelected: selectedTab == 0) {
+                            selectedTab = 0
+                        }
+
+                        TabButton(title: NSLocalizedString("失敗", comment: ""), isSelected: selectedTab == 1) {
+                            selectedTab = 1
+                        }
+                    }
+                    .background(Color.gray.opacity(0.05))
+                    .cornerRadius(10)
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 60)
+                .padding(.bottom, 16)
+
+                VStack{
+                    VStack{
+                        AdMobBannerView()
+                    }.frame(height:50)
+                    Spacer()
+                }.frame(height:80)
+
+                // Content
+                if !searchText.isEmpty {
+                    let searchResults = performSearch(query: searchText)
+
+                    if searchResults.isEmpty {
                         VStack(spacing: 12) {
                             Image(systemName: "magnifyingglass")
                                 .font(.system(size: 48))
                                 .foregroundColor(.gray.opacity(0.25))
                                 .padding(.top, 60)
 
-                            Text("検索結果なし")
-                                .font(.system(size: 17, weight: .medium))
-                                .foregroundColor(.gray.opacity(0.6))
-                        }
-                        .frame(maxHeight: .infinity)
-                    } else if searchResults.isEmpty {
-                        VStack(spacing: 12) {
-                            Image(systemName: "text.magnifyingglass")
-                                .font(.system(size: 48))
-                                .foregroundColor(.gray.opacity(0.25))
-                                .padding(.top, 60)
-
-                            Text("ルール・ポリシーを検索")
+                            Text(NSLocalizedString("検索結果なし", comment: ""))
                                 .font(.system(size: 17, weight: .medium))
                                 .foregroundColor(.gray.opacity(0.6))
                         }
@@ -123,26 +124,29 @@ struct RulesView: View {
                         }
                     }
                 } else {
+                    let filteredActiveRules = filterRulesByCategory(activeRules)
+                    let filteredFailedRules = filterRulesByCategory(failedRules)
+
                     if selectedTab == 0 {
-                        if activeRules.isEmpty {
-                            VStack(spacing: 20) {
-                                Spacer()
+                        if filteredActiveRules.isEmpty {
+                                VStack(spacing: 20) {
+                                    Spacer()
 
-                                Image(systemName: "chart.line.uptrend.xyaxis")
-                                    .font(.system(size: 56))
-                                    .foregroundColor(.gray.opacity(0.25))
+                                    Image(systemName: "chart.line.uptrend.xyaxis")
+                                        .font(.system(size: 56))
+                                        .foregroundColor(.gray.opacity(0.25))
 
-                                Text("有効なルールがありません")
-                                    .font(.system(size: 17, weight: .medium))
-                                    .foregroundColor(.gray.opacity(0.6))
+                                    Text(NSLocalizedString("有効なルールがありません", comment: ""))
+                                        .font(.system(size: 17, weight: .medium))
+                                        .foregroundColor(.gray.opacity(0.6))
 
-                                Spacer()
-                            }
-                            .frame(maxHeight: .infinity)
+                                    Spacer()
+                                }
+                                .frame(maxHeight: .infinity)
                         } else {
                             ScrollView {
                                 LazyVStack(spacing: 14) {
-                                    ForEach(activeRules, id: \.id) { rule in
+                                    ForEach(filteredActiveRules, id: \.id) { rule in
                                         StylishRulePolicyCard(rule: rule)
                                             .onTapGesture {
                                                 selectedRule = rule
@@ -155,25 +159,25 @@ struct RulesView: View {
                             }
                         }
                     } else {
-                        if failedRules.isEmpty {
-                            VStack(spacing: 20) {
-                                Spacer()
+                        if filteredFailedRules.isEmpty {
+                                VStack(spacing: 20) {
+                                    Spacer()
 
-                                Image(systemName: "checkmark.circle")
-                                    .font(.system(size: 56))
-                                    .foregroundColor(.gray.opacity(0.25))
+                                    Image(systemName: "checkmark.circle")
+                                        .font(.system(size: 56))
+                                        .foregroundColor(.gray.opacity(0.25))
 
-                                Text("失敗ルールがありません")
-                                    .font(.system(size: 17, weight: .medium))
-                                    .foregroundColor(.gray.opacity(0.6))
+                                    Text(NSLocalizedString("失敗ルールがありません", comment: ""))
+                                        .font(.system(size: 17, weight: .medium))
+                                        .foregroundColor(.gray.opacity(0.6))
 
-                                Spacer()
-                            }
-                            .frame(maxHeight: .infinity)
+                                    Spacer()
+                                }
+                                .frame(maxHeight: .infinity)
                         } else {
                             ScrollView {
                                 LazyVStack(spacing: 14) {
-                                    ForEach(failedRules, id: \.id) { rule in
+                                    ForEach(filteredFailedRules, id: \.id) { rule in
                                         FailedStylishRuleCard(rule: rule)
                                             .onTapGesture {
                                                 selectedRule = rule
@@ -188,48 +192,32 @@ struct RulesView: View {
                     }
                 }
             }
+            .background(Color.white)
 
-            if !showSearch {
-                VStack {
+            // Add Rule Button (Overlaid)
+            VStack {
+                Spacer()
+                HStack {
                     Spacer()
-                    HStack {
-                        Button(action: {
-                            showSearch = true
-                        }) {
-                            Image(systemName: "magnifyingglass")
-                                .font(.system(size: 24, weight: .medium))
-                                .foregroundColor(.white)
-                                .frame(width: 60, height: 60)
-                                .background(
-                                    Circle()
-                                        .fill(Color.gray.opacity(0.6))
-                                        .shadow(color: Color.black.opacity(0.15), radius: 12, x: 0, y: 6)
-                                )
-                        }
-                        .padding(.leading, 24)
 
-                        Spacer()
-
-                        Button(action: {
-                            showAddRule = true
-                        }) {
-                            Image(systemName: "plus")
-                                .font(.system(size: 24, weight: .medium))
-                                .foregroundColor(.white)
-                                .frame(width: 60, height: 60)
-                                .background(
-                                    Circle()
-                                        .fill(Color.blue)
-                                        .shadow(color: Color.blue.opacity(0.3), radius: 12, x: 0, y: 6)
-                                )
-                        }
-                        .padding(.trailing, 24)
+                    Button(action: {
+                        showAddRule = true
+                    }) {
+                        Image(systemName: "plus")
+                            .font(.system(size: 24, weight: .medium))
+                            .foregroundColor(.white)
+                            .frame(width: 60, height: 60)
+                            .background(
+                                Circle()
+                                    .fill(Color.blue)
+                                    .shadow(color: Color.blue.opacity(0.3), radius: 12, x: 0, y: 6)
+                            )
                     }
+                    .padding(.trailing, 24)
                     .padding(.bottom, 100)
                 }
             }
         }
-        .background(Color.white)
         .onAppear {
             refreshRules()
         }
@@ -240,7 +228,7 @@ struct RulesView: View {
                 }
         }
         .fullScreenCover(isPresented: $showAddRule) {
-            AddRuleView()
+            PresetRuleSelectorView()
                 .onDisappear {
                     refreshRules()
                 }
@@ -252,11 +240,19 @@ struct RulesView: View {
         failedRules = ruleRepository.fetchFailedRules()
     }
 
-    private func performSearch(query: String) {
+    private func performSearch(query: String) -> [RulePolicy] {
         if query.isEmpty {
-            searchResults = []
+            return []
         } else {
-            searchResults = ruleRepository.searchRules(query: query)
+            return ruleRepository.searchRules(query: query)
+        }
+    }
+
+    private func filterRulesByCategory(_ rules: [RulePolicy]) -> [RulePolicy] {
+        if selectedCategory == "全て" {
+            return rules
+        } else {
+            return rules.filter { $0.category == selectedCategory }
         }
     }
 }
@@ -273,7 +269,7 @@ struct StylishRulePolicyCard: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text(rule.category ?? "その他")
+                    Text(rule.category ?? NSLocalizedString("その他", comment: ""))
                         .font(.system(size: 12, weight: .medium))
                         .tracking(0.3)
                         .foregroundColor(.blue.opacity(0.7))
@@ -289,7 +285,7 @@ struct StylishRulePolicyCard: View {
                             .tracking(0.3)
                             .foregroundColor(profit >= 0 ? .green.opacity(0.8) : .red.opacity(0.8))
                     } else {
-                        Text("実績なし")
+                        Text(NSLocalizedString("実績なし", comment: ""))
                             .font(.system(size: 12, weight: .medium))
                             .tracking(0.3)
                             .foregroundColor(.gray.opacity(0.5))
@@ -337,7 +333,7 @@ struct FailedStylishRuleCard: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text(rule.category ?? "その他")
+                    Text(rule.category ?? NSLocalizedString("その他", comment: ""))
                         .font(.system(size: 12, weight: .medium))
                         .tracking(0.3)
                         .foregroundColor(.red.opacity(0.7))
@@ -353,7 +349,7 @@ struct FailedStylishRuleCard: View {
                             .tracking(0.3)
                             .foregroundColor(profit >= 0 ? .green.opacity(0.8) : .red.opacity(0.8))
                     } else {
-                        Text("実績なし")
+                        Text(NSLocalizedString("実績なし", comment: ""))
                             .font(.system(size: 12, weight: .medium))
                             .tracking(0.3)
                             .foregroundColor(.gray.opacity(0.5))
@@ -386,42 +382,6 @@ struct FailedStylishRuleCard: View {
         formatter.numberStyle = .decimal
         formatter.groupingSeparator = ","
         return formatter.string(from: NSDecimalNumber(decimal: abs(number))) ?? "0"
-    }
-}
-
-struct InvestmentSummaryCard: View {
-    let totalProfit: Decimal
-
-    var body: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("投資成績")
-                    .font(.system(size: 14))
-                    .foregroundColor(.gray.opacity(0.6))
-
-                Text("¥\(formatNumber(totalProfit))")
-                    .font(.system(size: 26, weight: .bold))
-                    .foregroundColor(totalProfit >= 0 ? .green : .red)
-            }
-
-            Spacer()
-
-            Image(systemName: totalProfit >= 0 ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
-                .font(.system(size: 44))
-                .foregroundColor(totalProfit >= 0 ? .green.opacity(0.8) : .red.opacity(0.8))
-        }
-        .padding(20)
-        .background(Color.white)
-        .cornerRadius(12)
-        .shadow(color: Color.black.opacity(0.04), radius: 8, x: 0, y: 2)
-    }
-
-    private func formatNumber(_ number: Decimal) -> String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.groupingSeparator = ","
-        formatter.positivePrefix = "+"
-        return formatter.string(from: NSDecimalNumber(decimal: number)) ?? "0"
     }
 }
 

@@ -22,7 +22,7 @@ struct TradesView: View {
                         .font(.system(size: 56))
                         .foregroundColor(.gray.opacity(0.25))
 
-                    Text("取引記録がありません")
+                    Text(NSLocalizedString("取引記録がありません", comment: ""))
                         .font(.system(size: 17, weight: .medium))
                         .foregroundColor(.gray.opacity(0.6))
 
@@ -83,10 +83,24 @@ struct TradesView: View {
 struct StylishTradeCard: View {
     let trade: Trade
 
+    private var displayType: String {
+        if trade.saleDate != nil || (trade.saleAmount as Decimal? ?? 0) > 0 {
+            return "損益"
+        }
+        return trade.tradeType ?? ""
+    }
+
+    private var displayColor: Color {
+        if trade.saleDate != nil || (trade.saleAmount as Decimal? ?? 0) > 0 {
+            return Color.green
+        }
+        return trade.tradeType == "購入" ? Color.blue : Color.red
+    }
+
     var body: some View {
         HStack(spacing: 0) {
             Rectangle()
-                .fill(trade.tradeType == "購入" ? Color.blue : Color.red)
+                .fill(displayColor)
                 .frame(width: 4)
 
             VStack(alignment: .leading, spacing: 8) {
@@ -106,9 +120,9 @@ struct StylishTradeCard: View {
                     Spacer()
 
                     VStack(alignment: .trailing, spacing: 4) {
-                        Text(trade.tradeType ?? "")
+                        Text(displayType)
                             .font(.system(size: 13, weight: .semibold))
-                            .foregroundColor(trade.tradeType == "購入" ? .blue : .red)
+                            .foregroundColor(displayColor)
 
                         if let amount = trade.amount as Decimal? {
                             Text("¥\(formatNumber(amount))")
@@ -136,7 +150,7 @@ struct StylishTradeCard: View {
                     Spacer()
 
                     if trade.quantity > 0 {
-                        Text("\(trade.quantity)株")
+                        Text("\(trade.quantity)" + NSLocalizedString("株", comment: ""))
                             .font(.system(size: 12))
                             .foregroundColor(.gray.opacity(0.7))
                     }

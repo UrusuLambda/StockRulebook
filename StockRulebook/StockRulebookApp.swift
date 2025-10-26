@@ -39,6 +39,9 @@ struct StockRulebookApp: App {
         let userSettingsRepository = UserSettingsRepository(context: context)
         let ruleRepository = RulePolicyRepository(context: context)
 
+        // RevenueCatの初期化
+        RevenueCatManager.shared.configure()
+
         let settings = userSettingsRepository.getOrCreateSettings()
 
         // プリセットポリシーが未ロードの場合にロード
@@ -49,6 +52,15 @@ struct StockRulebookApp: App {
 
         // オンボーディング完了状態を確認
         isOnboardingComplete = settings.hasCompletedTutorial
+
+        // 通知権限をリクエストし、通知をスケジュール
+        NotificationManager.shared.requestAuthorization { granted in
+            if granted {
+                // ピン留めされたルールを取得して通知をスケジュール
+                let pinnedRules = ruleRepository.fetchAllRules().filter { $0.isPinned }
+                NotificationManager.shared.scheduleDailyRuleReminder(rules: pinnedRules)
+            }
+        }
 
         // ローディング完了
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {

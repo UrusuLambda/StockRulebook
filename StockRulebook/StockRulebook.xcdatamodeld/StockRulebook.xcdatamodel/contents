@@ -7,6 +7,8 @@
         <attribute name="title" attributeType="String"/>
         <attribute name="ruleDescription" optional="YES" attributeType="String"/>
         <attribute name="category" attributeType="String"/>
+        <attribute name="ruleType" attributeType="String" defaultValueString="ルール"/>
+        <attribute name="isPinned" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
         <attribute name="isActive" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
         <attribute name="isFailed" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
         <attribute name="isPreset" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
@@ -14,6 +16,7 @@
         <attribute name="updatedAt" attributeType="Date" usesScalarValueType="NO"/>
         <relationship name="tags" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Tag" inverseName="rules" inverseEntity="Tag"/>
         <relationship name="trades" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Trade" inverseName="appliedRules" inverseEntity="Trade"/>
+        <relationship name="violatedTrades" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Trade" inverseName="violatedRules" inverseEntity="Trade"/>
         <relationship name="reflections" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="Reflection" inverseName="relatedRule" inverseEntity="Reflection"/>
         <relationship name="memos" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="RuleMemo" inverseName="relatedRule" inverseEntity="RuleMemo"/>
     </entity>
@@ -48,8 +51,19 @@
         <attribute name="createdAt" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="updatedAt" attributeType="Date" usesScalarValueType="NO"/>
         <relationship name="appliedRules" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="RulePolicy" inverseName="trades" inverseEntity="RulePolicy"/>
+        <relationship name="violatedRules" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="RulePolicy" inverseName="violatedTrades" inverseEntity="RulePolicy"/>
         <relationship name="reflections" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="Reflection" inverseName="relatedTrade" inverseEntity="Reflection"/>
         <relationship name="pairedTrade" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Trade" inverseName="pairedTrade" inverseEntity="Trade"/>
+        <relationship name="images" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="TradeImage" inverseName="trade" inverseEntity="TradeImage"/>
+    </entity>
+
+    <!-- 取引画像エンティティ -->
+    <entity name="TradeImage" representedClassName="TradeImage" syncable="YES" codeGenerationType="class">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="fileName" attributeType="String"/>
+        <attribute name="orderIndex" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="createdAt" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="trade" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Trade" inverseName="images" inverseEntity="Trade"/>
     </entity>
 
     <!-- タグエンティティ -->
@@ -77,7 +91,9 @@
         <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
         <attribute name="hasCompletedTutorial" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
         <attribute name="investmentStyle" optional="YES" attributeType="String"/>
-        <attribute name="selectedPolicies" optional="YES" attributeType="Transformable" customClassName="[String]"/>
+        <attribute name="monthlyFocus" optional="YES" attributeType="String"/>
+        <attribute name="marketSituation" optional="YES" attributeType="String"/>
+        <attribute name="codeTitle" optional="YES" attributeType="String"/>
         <attribute name="createdAt" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="updatedAt" attributeType="Date" usesScalarValueType="NO"/>
     </entity>
@@ -86,6 +102,7 @@
         <element name="RulePolicy" positionX="-63" positionY="-18" width="128" height="224"/>
         <element name="RuleMemo" positionX="-270" positionY="180" width="128" height="119"/>
         <element name="Trade" positionX="160" positionY="-18" width="128" height="224"/>
+        <element name="TradeImage" positionX="350" positionY="-18" width="128" height="104"/>
         <element name="Tag" positionX="-63" positionY="252" width="128" height="89"/>
         <element name="Reflection" positionX="160" positionY="252" width="128" height="134"/>
         <element name="UserSettings" positionX="-270" positionY="-18" width="128" height="119"/>

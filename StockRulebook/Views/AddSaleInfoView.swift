@@ -28,14 +28,14 @@ struct AddSaleInfoView: View {
 
                 Spacer()
 
-                Text("売却情報")
+                Text(NSLocalizedString("売却情報", comment: ""))
                     .font(.system(size: 18, weight: .semibold))
                     .tracking(0.5)
 
                 Spacer()
 
                 Button(action: { saveSaleInfo() }) {
-                    Text("保存")
+                    Text(NSLocalizedString("保存", comment: ""))
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(canSave ? .blue : .gray.opacity(0.4))
                 }
@@ -58,18 +58,18 @@ struct AddSaleInfoView: View {
                         .padding(.top, 8)
 
                     VStack(spacing: 20) {
-                        StylishDatePicker(selectedDate: $saleDate, label: "売却日")
+                        StylishDatePicker(selectedDate: $saleDate, label: NSLocalizedString("売却日", comment: ""))
 
                         HStack(spacing: 12) {
                             StylishTextField(
-                                label: "売却数量",
+                                label: NSLocalizedString("売却数量", comment: ""),
                                 text: $saleQuantity,
                                 placeholder: "\(trade.quantity)",
                                 keyboardType: .numberPad
                             )
 
                             StylishTextField(
-                                label: "売却単価",
+                                label: NSLocalizedString("売却単価", comment: ""),
                                 text: $salePrice,
                                 placeholder: "1200",
                                 keyboardType: .decimalPad
@@ -90,7 +90,7 @@ struct AddSaleInfoView: View {
                                     .padding(.vertical, 8)
 
                                 HStack {
-                                    Text("予想損益")
+                                    Text(NSLocalizedString("予想損益", comment: ""))
                                         .font(.system(size: 15, weight: .medium))
                                         .tracking(0.3)
                                         .foregroundColor(.gray.opacity(0.7))

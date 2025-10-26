@@ -22,14 +22,14 @@ struct RuleSelectorView: View {
                 Button(action: {
                     dismiss()
                 }) {
-                    Text("キャンセル")
+                    Text(NSLocalizedString("キャンセル", comment: ""))
                         .font(.system(size: 16))
                         .foregroundColor(.blue)
                 }
 
                 Spacer()
 
-                Text("ルールを選択")
+                Text(NSLocalizedString("ルールを選択", comment: ""))
                     .font(.system(size: 18, weight: .semibold))
 
                 Spacer()
@@ -37,7 +37,7 @@ struct RuleSelectorView: View {
                 Button(action: {
                     dismiss()
                 }) {
-                    Text("完了")
+                    Text(NSLocalizedString("完了", comment: ""))
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(.blue)
                 }
@@ -55,7 +55,7 @@ struct RuleSelectorView: View {
                 Image(systemName: "magnifyingglass")
                     .foregroundColor(.gray.opacity(0.5))
 
-                TextField("ルールを検索", text: $searchText)
+                TextField(NSLocalizedString("ルールを検索", comment: ""), text: $searchText)
                     .font(.system(size: 16))
                     .onChange(of: searchText) { newValue in
                         performSearch(query: newValue)

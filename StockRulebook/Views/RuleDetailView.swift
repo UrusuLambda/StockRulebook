@@ -18,6 +18,7 @@ struct RuleDetailView: View {
     @State private var showAddMemo = false
     @State private var memos: [RuleMemo] = []
     @State private var selectedTrade: Trade?
+    @State private var showRuleTypeSheet = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -33,9 +34,17 @@ struct RuleDetailView: View {
                 Spacer()
 
                 Button(action: {
+                    ruleRepository.togglePinned(rule)
+                }) {
+                    Image(systemName: rule.isPinned ? "pin.fill" : "pin")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundColor(rule.isPinned ? .blue : .gray.opacity(0.6))
+                }
+
+                Button(action: {
                     ruleRepository.toggleActive(rule)
                 }) {
-                    Text(rule.isActive ? "無効化" : "有効化")
+                    Text(rule.isActive ? NSLocalizedString("無効化", comment: "") : NSLocalizedString("有効化", comment: ""))
                         .font(.system(size: 16, weight: .semibold))
                         .tracking(0.3)
                         .foregroundColor(rule.isActive ? .red.opacity(0.8) : .green.opacity(0.8))
@@ -69,6 +78,19 @@ struct RuleDetailView: View {
                                 .background(Color.blue.opacity(0.1))
                                 .cornerRadius(16)
 
+                            Button(action: {
+                                showRuleTypeSheet = true
+                            }) {
+                                Text(rule.ruleType ?? "ルール")
+                                    .font(.system(size: 13, weight: .medium))
+                                    .tracking(0.3)
+                                    .foregroundColor(.gray.opacity(0.8))
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 6)
+                                    .background(Color.gray.opacity(0.1))
+                                    .cornerRadius(16)
+                            }
+
                             Spacer()
 
                             if rule.isActive {
@@ -76,7 +98,7 @@ struct RuleDetailView: View {
                                     Image(systemName: "checkmark.circle.fill")
                                         .font(.system(size: 12))
                                         .foregroundColor(.green.opacity(0.7))
-                                    Text("有効")
+                                    Text(NSLocalizedString("有効", comment: ""))
                                         .font(.system(size: 13, weight: .medium))
                                         .tracking(0.3)
                                         .foregroundColor(.green.opacity(0.7))
@@ -86,7 +108,7 @@ struct RuleDetailView: View {
                                     Image(systemName: "xmark.circle.fill")
                                         .font(.system(size: 12))
                                         .foregroundColor(.gray.opacity(0.5))
-                                    Text("無効")
+                                    Text(NSLocalizedString("無効", comment: ""))
                                         .font(.system(size: 13, weight: .medium))
                                         .tracking(0.3)
                                         .foregroundColor(.gray.opacity(0.5))
@@ -116,7 +138,7 @@ struct RuleDetailView: View {
                     let trades = tradeRepository.fetchTradesForRule(rule)
                     if !trades.isEmpty {
                         VStack(alignment: .leading, spacing: 16) {
-                            Text("取引分析")
+                            Text(NSLocalizedString("取引分析", comment: ""))
                                 .font(.system(size: 18, weight: .semibold))
                                 .tracking(0.5)
                                 .foregroundColor(.black)
@@ -131,7 +153,7 @@ struct RuleDetailView: View {
                                 // Net Profit/Loss Card
                                 HStack {
                                     VStack(alignment: .leading, spacing: 6) {
-                                        Text("純損益")
+                                        Text(NSLocalizedString("純損益", comment: ""))
                                             .font(.system(size: 13, weight: .medium))
                                             .tracking(0.5)
                                             .foregroundColor(.gray.opacity(0.7))
@@ -176,14 +198,14 @@ struct RuleDetailView: View {
                                 HStack(spacing: 12) {
                                     VStack(spacing: 8) {
                                         StatCard(
-                                            label: "投資額",
+                                            label: NSLocalizedString("投資額", comment: ""),
                                             value: "¥\(formatNumber(totalInvested))",
                                             icon: "arrow.down.circle.fill",
                                             color: .blue
                                         )
 
                                         StatCard(
-                                            label: "回収額",
+                                            label: NSLocalizedString("回収額", comment: ""),
                                             value: "¥\(formatNumber(totalReturned))",
                                             icon: "arrow.up.circle.fill",
                                             color: .purple
@@ -192,14 +214,14 @@ struct RuleDetailView: View {
 
                                     VStack(spacing: 8) {
                                         StatCard(
-                                            label: "買い取引",
+                                            label: NSLocalizedString("買い取引", comment: ""),
                                             value: "\(counts.buys)件",
                                             icon: "cart.fill",
                                             color: .orange
                                         )
 
                                         StatCard(
-                                            label: "売り取引",
+                                            label: NSLocalizedString("売り取引", comment: ""),
                                             value: "\(counts.sells)件",
                                             icon: "banknote.fill",
                                             color: .teal
@@ -216,7 +238,7 @@ struct RuleDetailView: View {
 
                     VStack(alignment: .leading, spacing: 12) {
                         HStack {
-                            Text("メモ")
+                            Text(NSLocalizedString("メモ", comment: ""))
                                 .font(.system(size: 18, weight: .semibold))
                                 .tracking(0.5)
                                 .foregroundColor(.black)
@@ -229,7 +251,7 @@ struct RuleDetailView: View {
                                 HStack(spacing: 4) {
                                     Image(systemName: "plus.circle.fill")
                                         .font(.system(size: 14))
-                                    Text("追加")
+                                    Text(NSLocalizedString("追加", comment: ""))
                                         .font(.system(size: 14, weight: .medium))
                                         .tracking(0.3)
                                 }
@@ -243,7 +265,7 @@ struct RuleDetailView: View {
                                     .font(.system(size: 32, weight: .thin))
                                     .foregroundColor(.gray.opacity(0.2))
 
-                                Text("まだメモがありません")
+                                Text(NSLocalizedString("まだメモがありません", comment: ""))
                                     .font(.system(size: 14, weight: .regular))
                                     .tracking(0.3)
                                     .foregroundColor(.gray.opacity(0.5))
@@ -266,7 +288,7 @@ struct RuleDetailView: View {
 
                     VStack(alignment: .leading, spacing: 12) {
                         HStack {
-                            Text("関連する取引")
+                            Text(NSLocalizedString("関連する取引", comment: ""))
                                 .font(.system(size: 18, weight: .semibold))
                                 .tracking(0.5)
                                 .foregroundColor(.black)
@@ -277,19 +299,19 @@ struct RuleDetailView: View {
                                 Button(action: {
                                     showLinkTrade = true
                                 }) {
-                                    Label("既存取引をリンク", systemImage: "link")
+                                    Label(NSLocalizedString("既存取引をリンク", comment: ""), systemImage: "link")
                                 }
 
                                 Button(action: {
                                     showAddTrade = true
                                 }) {
-                                    Label("新規取引を追加", systemImage: "plus.circle")
+                                    Label(NSLocalizedString("新規取引を追加", comment: ""), systemImage: "plus.circle")
                                 }
                             } label: {
                                 HStack(spacing: 4) {
                                     Image(systemName: "plus.circle.fill")
                                         .font(.system(size: 14))
-                                    Text("追加")
+                                    Text(NSLocalizedString("追加", comment: ""))
                                         .font(.system(size: 14, weight: .medium))
                                         .tracking(0.3)
                                 }
@@ -305,7 +327,7 @@ struct RuleDetailView: View {
                                     .font(.system(size: 32, weight: .thin))
                                     .foregroundColor(.gray.opacity(0.2))
 
-                                Text("まだ取引がありません")
+                                Text(NSLocalizedString("まだ取引がありません", comment: ""))
                                     .font(.system(size: 14, weight: .regular))
                                     .tracking(0.3)
                                     .foregroundColor(.gray.opacity(0.5))
@@ -332,7 +354,7 @@ struct RuleDetailView: View {
                                 Image(systemName: "exclamationmark.triangle.fill")
                                     .font(.system(size: 16))
                                     .foregroundColor(.red.opacity(0.8))
-                                Text("このルールは失敗としてマークされています")
+                                Text(NSLocalizedString("このルールは失敗としてマークされています", comment: ""))
                                     .font(.system(size: 14, weight: .medium))
                                     .tracking(0.3)
                                     .foregroundColor(.red.opacity(0.8))
@@ -343,7 +365,7 @@ struct RuleDetailView: View {
                                 rule.isActive = true
                                 ruleRepository.updateRule(rule)
                             }) {
-                                Text("有効なルールに戻す")
+                                Text(NSLocalizedString("有効なルールに戻す", comment: ""))
                                     .font(.system(size: 14, weight: .medium))
                                     .tracking(0.3)
                                     .foregroundColor(.blue.opacity(0.8))
@@ -373,7 +395,7 @@ struct RuleDetailView: View {
                             HStack(spacing: 6) {
                                 Image(systemName: "xmark.circle")
                                     .font(.system(size: 14))
-                                Text("失敗ルールとしてマーク")
+                                Text(NSLocalizedString("失敗ルールとしてマーク", comment: ""))
                                     .font(.system(size: 14, weight: .medium))
                                     .tracking(0.3)
                             }
@@ -411,6 +433,11 @@ struct RuleDetailView: View {
                 .onDisappear {
                     refreshMemos()
                 }
+        }
+        .sheet(isPresented: $showRuleTypeSheet) {
+            RuleTypeSelector(rule: rule, ruleRepository: ruleRepository)
+                .presentationDetents([.height(300)])
+                .presentationDragIndicator(.visible)
         }
     }
 
@@ -572,14 +599,14 @@ struct AddMemoView: View {
 
                 Spacer()
 
-                Text("メモを追加")
+                Text(NSLocalizedString("メモを追加", comment: ""))
                     .font(.system(size: 18, weight: .semibold))
                     .tracking(0.5)
 
                 Spacer()
 
                 Button(action: { saveMemo() }) {
-                    Text("保存")
+                    Text(NSLocalizedString("保存", comment: ""))
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(canSave ? .blue : .gray.opacity(0.4))
                 }
@@ -596,12 +623,12 @@ struct AddMemoView: View {
 
             ScrollView {
                 VStack(spacing: 20) {
-                    StylishDatePicker(selectedDate: $memoDate, label: "日付")
+                    StylishDatePicker(selectedDate: $memoDate, label: NSLocalizedString("日付", comment: ""))
 
                     StylishTextEditor(
-                        label: "内容",
+                        label: NSLocalizedString("内容", comment: ""),
                         text: $content,
-                        placeholder: "メモを入力...",
+                        placeholder: NSLocalizedString("メモを入力...", comment: ""),
                         minHeight: 200
                     )
                 }
@@ -618,5 +645,71 @@ struct AddMemoView: View {
     private func saveMemo() {
         _ = memoRepository.createMemo(content: content, memoDate: memoDate, rule: rule)
         dismiss()
+    }
+}
+
+struct RuleTypeSelector: View {
+    @Environment(\.dismiss) var dismiss
+    @ObservedObject var rule: RulePolicy
+    @ObservedObject var ruleRepository: RulePolicyRepository
+
+    let ruleTypes = ["ポリシー", "ルール", "考え方"]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Spacer()
+
+                Text(NSLocalizedString("ルールタイプを選択", comment: ""))
+                    .font(.system(size: 18, weight: .semibold))
+                    .tracking(0.5)
+
+                Spacer()
+            }
+            .padding()
+            .background(Color.white)
+            .overlay(
+                Rectangle()
+                    .frame(height: 1)
+                    .foregroundColor(Color.gray.opacity(0.1)),
+                alignment: .bottom
+            )
+
+            VStack(spacing: 0) {
+                ForEach(ruleTypes, id: \.self) { type in
+                    Button(action: {
+                        ruleRepository.updateRuleType(rule, type: type)
+                        dismiss()
+                    }) {
+                        HStack {
+                            Text(type)
+                                .font(.system(size: 16, weight: .regular))
+                                .foregroundColor(.black)
+
+                            Spacer()
+
+                            if rule.ruleType == type {
+                                Image(systemName: "checkmark")
+                                    .font(.system(size: 16, weight: .semibold))
+                                    .foregroundColor(.blue)
+                            }
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 16)
+                        .background(Color.white)
+                    }
+
+                    if type != ruleTypes.last {
+                        Rectangle()
+                            .fill(Color.gray.opacity(0.1))
+                            .frame(height: 1)
+                            .padding(.leading, 20)
+                    }
+                }
+            }
+
+            Spacer()
+        }
+        .background(Color.white)
     }
 }

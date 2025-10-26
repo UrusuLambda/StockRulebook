@@ -68,12 +68,14 @@ class RulePolicyRepository: ObservableObject {
         }
     }
 
-    func createRule(title: String, description: String, category: String, isPreset: Bool = false) -> RulePolicy {
+    func createRule(title: String, description: String, category: String, ruleType: String = "ルール", isPreset: Bool = false) -> RulePolicy {
         let rule = RulePolicy(context: viewContext)
         rule.id = UUID()
         rule.title = title
         rule.ruleDescription = description
         rule.category = category
+        rule.ruleType = ruleType
+        rule.isPinned = false
         rule.isActive = true
         rule.isFailed = false
         rule.isPreset = isPreset
@@ -103,6 +105,18 @@ class RulePolicyRepository: ObservableObject {
     func markAsFailed(_ rule: RulePolicy) {
         rule.isFailed = true
         rule.isActive = false
+        rule.updatedAt = Date()
+        save()
+    }
+
+    func togglePinned(_ rule: RulePolicy) {
+        rule.isPinned.toggle()
+        rule.updatedAt = Date()
+        save()
+    }
+
+    func updateRuleType(_ rule: RulePolicy, type: String) {
+        rule.ruleType = type
         rule.updatedAt = Date()
         save()
     }

@@ -30,13 +30,13 @@ struct ReflectionDetailView: View {
 
                 if isEditing {
                     Button(action: { saveReflection() }) {
-                        Text("保存")
+                        Text(NSLocalizedString("保存", comment: ""))
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundColor(.blue)
                     }
                 } else {
                     Button(action: { startEditing() }) {
-                        Text("編集")
+                        Text(NSLocalizedString("編集", comment: ""))
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundColor(.blue)
                     }
@@ -60,12 +60,12 @@ struct ReflectionDetailView: View {
 
                     if isEditing {
                         VStack(spacing: 20) {
-                            StylishDatePicker(selectedDate: $reflectionDate, label: "日付")
+                            StylishDatePicker(selectedDate: $reflectionDate, label: NSLocalizedString("日付", comment: ""))
 
                             StylishTextEditor(
-                                label: "内容",
+                                label: NSLocalizedString("内容", comment: ""),
                                 text: $content,
-                                placeholder: "日記の内容を入力...",
+                                placeholder: NSLocalizedString("日記の内容を入力...", comment: ""),
                                 minHeight: 300
                             )
                         }

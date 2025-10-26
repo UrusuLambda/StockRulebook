@@ -8,12 +8,15 @@
 import SwiftUI
 
 enum Tab: String, CaseIterable {
+    case home = "ホーム"
     case rules = "ルール"
     case records = "記録"
     case settings = "設定"
 
     var icon: String {
         switch self {
+        case .home:
+            return "house.fill"
         case .rules:
             return "chart.line.uptrend.xyaxis"
         case .records:
@@ -28,7 +31,7 @@ struct CustomTabBar: View {
     @Binding var selectedTab: Tab
 
     var body: some View {
-        HStack(spacing: 40) {
+        HStack(spacing: 0) {
             ForEach(Tab.allCases, id: \.self) { tab in
                 Button(action: {
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
@@ -36,21 +39,22 @@ struct CustomTabBar: View {
                     }
                 }) {
                     Image(systemName: tab.icon)
-                        .font(.system(size: selectedTab == tab ? 26 : 24))
+                        .font(.system(size: selectedTab == tab ? 24 : 22))
                         .foregroundColor(selectedTab == tab ? .blue : Color.gray.opacity(0.4))
                         .scaleEffect(selectedTab == tab ? 1.1 : 1.0)
+                        .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(PlainButtonStyle())
             }
         }
         .padding(.vertical, 16)
-        .padding(.horizontal, 24)
+        .padding(.horizontal, 20)
         .background(
             Capsule()
                 .fill(Color.white)
                 .shadow(color: Color.black.opacity(0.08), radius: 20, x: 0, y: 10)
         )
-        .padding(.horizontal, 40)
+        .padding(.horizontal, 30)
         .padding(.bottom, 20)
     }
 }

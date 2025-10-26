@@ -10,13 +10,15 @@ import CoreData
 
 struct ContentView: View {
     @Environment(\.managedObjectContext) private var viewContext
-    @State private var selectedTab: Tab = .rules
+    @State private var selectedTab: Tab = .home
 
     var body: some View {
         ZStack {
             VStack(spacing: 0) {
                 ZStack {
                     switch selectedTab {
+                    case .home:
+                        HomeView()
                     case .rules:
                         RulesView()
                     case .records:

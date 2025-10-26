@@ -11,9 +11,14 @@ struct AddRuleView: View {
     @Environment(\.dismiss) var dismiss
     @StateObject private var ruleRepository = RulePolicyRepository()
 
+    var autoPinOnCreate: Bool = false
+    var showHeader: Bool = true
+    var onSaveBinding: Binding<(() -> Void)?>? = nil
+
     @State private var title = ""
     @State private var ruleDescription = ""
     @State private var category = "テクニカル分析"
+    @State private var ruleType = "考え方"
     @State private var selectedTags: Set<String> = []
     @State private var showTagInput = false
     @State private var newTag = ""
@@ -45,36 +50,38 @@ struct AddRuleView: View {
             Color.white.ignoresSafeArea()
 
             VStack(spacing: 0) {
-                HStack {
-                    Button(action: { dismiss() }) {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 18, weight: .medium))
-                            .foregroundColor(.gray.opacity(0.6))
+                if showHeader {
+                    HStack {
+                        Button(action: { dismiss() }) {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 18, weight: .medium))
+                                .foregroundColor(.gray.opacity(0.6))
+                        }
+
+                        Spacer()
+
+                        Text(NSLocalizedString("ルールを追加", comment: ""))
+                            .font(.system(size: 18, weight: .semibold))
+                            .tracking(0.5)
+
+                        Spacer()
+
+                        Button(action: { saveRule() }) {
+                            Text(NSLocalizedString("保存", comment: ""))
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundColor(canSave ? .blue : .gray.opacity(0.4))
+                        }
+                        .disabled(!canSave)
                     }
-
-                    Spacer()
-
-                    Text("ルールを追加")
-                        .font(.system(size: 18, weight: .semibold))
-                        .tracking(0.5)
-
-                    Spacer()
-
-                    Button(action: { saveRule() }) {
-                        Text("保存")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundColor(canSave ? .blue : .gray.opacity(0.4))
-                    }
-                    .disabled(!canSave)
+                    .padding()
+                    .background(Color.white)
+                    .overlay(
+                        Rectangle()
+                            .frame(height: 1)
+                            .foregroundColor(Color.gray.opacity(0.1)),
+                        alignment: .bottom
+                    )
                 }
-                .padding()
-                .background(Color.white)
-                .overlay(
-                    Rectangle()
-                        .frame(height: 1)
-                        .foregroundColor(Color.gray.opacity(0.1)),
-                    alignment: .bottom
-                )
 
                 ScrollView {
                     VStack(spacing: 24) {
@@ -85,13 +92,13 @@ struct AddRuleView: View {
 
                         VStack(spacing: 20) {
                             StylishTextField(
-                                label: "タイトル",
+                                label: NSLocalizedString("タイトル", comment: ""),
                                 text: $title,
-                                placeholder: "例: RSI30以下で買い"
+                                placeholder: NSLocalizedString("例: RSI30以下で買い", comment: "")
                             )
 
                             VStack(alignment: .leading, spacing: 10) {
-                                Text("カテゴリー")
+                                Text(NSLocalizedString("カテゴリー", comment: ""))
                                     .font(.system(size: 13, weight: .medium))
                                     .foregroundColor(.gray.opacity(0.7))
                                     .tracking(0.5)
@@ -104,7 +111,7 @@ struct AddRuleView: View {
                                                 .foregroundColor(.blue.opacity(0.7))
                                         }
 
-                                        Text(category)
+                                        Text(NSLocalizedString(category, comment: ""))
                                             .font(.system(size: 16, weight: .regular))
                                             .foregroundColor(.black)
                                             .tracking(0.3)
@@ -126,14 +133,14 @@ struct AddRuleView: View {
                             }
 
                             StylishTextEditor(
-                                label: "説明",
+                                label: NSLocalizedString("説明", comment: ""),
                                 text: $ruleDescription,
-                                placeholder: "ルールの詳細を記入...",
+                                placeholder: NSLocalizedString("ルールの詳細を記入...", comment: ""),
                                 minHeight: 150
                             )
 
                             VStack(alignment: .leading, spacing: 10) {
-                                Text("タグ（任意）")
+                                Text(NSLocalizedString("タグ（任意）", comment: ""))
                                     .font(.system(size: 13, weight: .medium))
                                     .foregroundColor(.gray.opacity(0.7))
                                     .tracking(0.5)
@@ -149,7 +156,7 @@ struct AddRuleView: View {
                                         HStack(spacing: 4) {
                                             Image(systemName: "plus")
                                                 .font(.system(size: 12))
-                                            Text("タグを追加")
+                                            Text(NSLocalizedString("タグを追加", comment: ""))
                                                 .font(.system(size: 13))
                                         }
                                         .foregroundColor(.blue.opacity(0.7))
@@ -167,10 +174,10 @@ struct AddRuleView: View {
                 }
             }
         }
-        .alert("タグを追加", isPresented: $showTagInput) {
-            TextField("タグ名", text: $newTag)
-            Button("キャンセル", role: .cancel) {}
-            Button("追加") {
+        .alert(NSLocalizedString("タグを追加", comment: ""), isPresented: $showTagInput) {
+            TextField(NSLocalizedString("タグ名", comment: ""), text: $newTag)
+            Button(NSLocalizedString("キャンセル", comment: ""), role: .cancel) {}
+            Button(NSLocalizedString("追加", comment: "")) {
                 if !newTag.isEmpty {
                     selectedTags.insert(newTag)
                     newTag = ""
@@ -180,6 +187,9 @@ struct AddRuleView: View {
         .fullScreenCover(isPresented: $showCategorySelector) {
             CategorySelectorView(selectedCategory: $category, categories: categories)
         }
+        .onAppear {
+            onSaveBinding?.wrappedValue = saveRule
+        }
     }
 
     private var canSave: Bool {
@@ -187,13 +197,19 @@ struct AddRuleView: View {
     }
 
     private func saveRule() {
-        _ = ruleRepository.createRule(
+        let rule = ruleRepository.createRule(
             title: title,
             description: ruleDescription,
             category: category,
+            ruleType: ruleType,
             isPreset: false
         )
-        dismiss()
+        if autoPinOnCreate {
+            ruleRepository.togglePinned(rule)
+        }
+        if showHeader {
+            dismiss()
+        }
     }
 }
 
@@ -220,7 +236,7 @@ struct CategorySelectorView: View {
                 HStack {
                     Spacer()
 
-                    Text("カテゴリーを選択")
+                    Text(NSLocalizedString("カテゴリーを選択", comment: ""))
                         .font(.system(size: 18, weight: .semibold))
                         .tracking(0.5)
 
@@ -272,7 +288,7 @@ struct CategoryCard: View {
                 .font(.system(size: 32, weight: .light))
                 .foregroundColor(isSelected ? .blue.opacity(0.8) : .gray.opacity(0.6))
 
-            Text(name)
+            Text(NSLocalizedString(name, comment: ""))
                 .font(.system(size: 13, weight: .medium))
                 .tracking(0.3)
                 .foregroundColor(isSelected ? .blue.opacity(0.8) : .black)

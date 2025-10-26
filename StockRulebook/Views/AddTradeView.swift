@@ -11,30 +11,37 @@ struct AddTradeView: View {
     @Environment(\.dismiss) var dismiss
     @StateObject private var tradeRepository = TradeRepository()
     @StateObject private var ruleRepository = RulePolicyRepository()
+    @StateObject private var interstitialAd = Interstitial()
 
     var preselectedRule: RulePolicy?
 
     @State private var stockName = ""
     @State private var stockCode = ""
-    @State private var tradeType = "投資結果"
+    @State private var tradeType = "損益"
     @State private var quantity = ""
     @State private var price = ""
     @State private var calculatedAmount: Decimal = 0
     @State private var tradeDate = Date()
     @State private var memo = ""
     @State private var selectedRules: Set<RulePolicy> = []
+    @State private var violatedRules: Set<RulePolicy> = []
     @State private var selectedTags: Set<String> = []
     @State private var showRuleSelector = false
+    @State private var showViolationSelector = false
     @State private var showTagInput = false
     @State private var newTag = ""
-    @State private var inputMode = "詳細入力"
+    @State private var inputMode = "差分入力"
     @State private var directAmount = ""
     @State private var purchaseAmount = ""
     @State private var saleAmount = ""
     @State private var isShortSale = false
+    @State private var allRulesForChecklist: [RulePolicy] = []
+    @State private var checkedRules: Set<UUID> = []
+    @State private var selectedCategory = "全て"
 
-    let tradeTypes = ["投資結果", "購入", "売却"]
+    let tradeTypes = ["損益", "購入", "売却"]
     let inputModes = ["詳細入力", "差分入力"]
+    let categories = ["全て", "エントリー", "利確", "損切り", "ポジションサイジング", "メンタル", "その他"]
 
     var body: some View {
         ZStack {
@@ -50,14 +57,14 @@ struct AddTradeView: View {
 
                     Spacer()
 
-                    Text("取引を記録")
+                    Text(NSLocalizedString("取引を記録", comment: ""))
                         .font(.system(size: 18, weight: .semibold))
                         .tracking(0.5)
 
                     Spacer()
 
                     Button(action: { saveTrade() }) {
-                        Text("保存")
+                        Text(NSLocalizedString("保存", comment: ""))
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundColor(canSave ? .blue : .gray.opacity(0.4))
                     }
@@ -81,20 +88,20 @@ struct AddTradeView: View {
 
                         VStack(spacing: 20) {
                             StylishTextField(
-                                label: "銘柄名",
+                                label: NSLocalizedString("銘柄名", comment: ""),
                                 text: $stockName,
-                                placeholder: "例: トヨタ自動車"
+                                placeholder: NSLocalizedString("例: トヨタ自動車", comment: "")
                             )
 
                             StylishTextField(
-                                label: "銘柄コード（任意）",
+                                label: NSLocalizedString("銘柄コード（任意）", comment: ""),
                                 text: $stockCode,
-                                placeholder: "例: 7203",
+                                placeholder: NSLocalizedString("例: 7203", comment: ""),
                                 keyboardType: .numberPad
                             )
 
                             VStack(alignment: .leading, spacing: 10) {
-                                Text("取引種別")
+                                Text(NSLocalizedString("取引種別", comment: ""))
                                     .font(.system(size: 13, weight: .medium))
                                     .foregroundColor(.gray.opacity(0.7))
                                     .tracking(0.5)
@@ -129,10 +136,10 @@ struct AddTradeView: View {
                                 }
                             }
 
-                            if tradeType == "投資結果" {
+                            if tradeType == "損益" {
                                 VStack(alignment: .leading, spacing: 16) {
                                     HStack {
-                                        Text("空売り")
+                                        Text(NSLocalizedString("空売り", comment: ""))
                                             .font(.system(size: 15, weight: .medium))
                                             .foregroundColor(.black.opacity(0.8))
                                             .tracking(0.3)
@@ -147,7 +154,7 @@ struct AddTradeView: View {
                                     .cornerRadius(10)
 
                                     VStack(alignment: .leading, spacing: 10) {
-                                        Text("入力方法")
+                                        Text(NSLocalizedString("入力方法", comment: ""))
                                             .font(.system(size: 13, weight: .medium))
                                             .foregroundColor(.gray.opacity(0.7))
                                             .tracking(0.5)
@@ -184,18 +191,18 @@ struct AddTradeView: View {
                                 }
                             }
 
-                            // 投資結果 + 詳細入力の場合：購入金額と売却金額
-                            if tradeType == "投資結果" && inputMode == "詳細入力" {
+                            // 損益 + 詳細入力の場合：購入金額と売却金額
+                            if tradeType == "損益" && inputMode == "詳細入力" {
                                 HStack(spacing: 12) {
                                     StylishTextField(
-                                        label: "購入金額",
+                                        label: NSLocalizedString("購入金額", comment: ""),
                                         text: $purchaseAmount,
                                         placeholder: "100000",
                                         keyboardType: .numberPad
                                     )
 
                                     StylishTextField(
-                                        label: "売却金額",
+                                        label: NSLocalizedString("売却金額", comment: ""),
                                         text: $saleAmount,
                                         placeholder: "120000",
                                         keyboardType: .numberPad
@@ -207,7 +214,7 @@ struct AddTradeView: View {
                                    let sale = Decimal(string: saleAmount) {
                                     let profitLoss = isShortSale ? (purchase - sale) : (sale - purchase)
                                     VStack(alignment: .leading, spacing: 10) {
-                                        Text("損益")
+                                        Text(NSLocalizedString("損益", comment: ""))
                                             .font(.system(size: 13, weight: .medium))
                                             .foregroundColor(.gray.opacity(0.7))
                                             .tracking(0.5)
@@ -238,10 +245,10 @@ struct AddTradeView: View {
                                 }
                             }
 
-                            // 投資結果 + 差分入力の場合：合計金額のみ
-                            if tradeType == "投資結果" && inputMode == "差分入力" {
+                            // 損益 + 差分入力の場合：合計金額のみ
+                            if tradeType == "損益" && inputMode == "差分入力" {
                                 StylishTextField(
-                                    label: "損益金額",
+                                    label: NSLocalizedString("損益金額", comment: ""),
                                     text: $directAmount,
                                     placeholder: "20000",
                                     keyboardType: .numberPad
@@ -252,7 +259,7 @@ struct AddTradeView: View {
                             if tradeType == "購入" || tradeType == "売却" {
                                 HStack(spacing: 12) {
                                     StylishTextField(
-                                        label: "数量",
+                                        label: NSLocalizedString("数量", comment: ""),
                                         text: $quantity,
                                         placeholder: "100",
                                         keyboardType: .numberPad
@@ -262,7 +269,7 @@ struct AddTradeView: View {
                                     }
 
                                     StylishTextField(
-                                        label: "単価",
+                                        label: NSLocalizedString("単価", comment: ""),
                                         text: $price,
                                         placeholder: "1000",
                                         keyboardType: .decimalPad
@@ -273,7 +280,7 @@ struct AddTradeView: View {
                                 }
 
                                 VStack(alignment: .leading, spacing: 10) {
-                                    Text("合計金額")
+                                    Text(NSLocalizedString("合計金額", comment: ""))
                                         .font(.system(size: 13, weight: .medium))
                                         .foregroundColor(.gray.opacity(0.7))
                                         .tracking(0.5)
@@ -301,10 +308,10 @@ struct AddTradeView: View {
                                 }
                             }
 
-                            StylishDatePicker(selectedDate: $tradeDate, label: "取引日")
+                            StylishDatePicker(selectedDate: $tradeDate, label: NSLocalizedString("取引日", comment: ""))
 
                             VStack(alignment: .leading, spacing: 10) {
-                                Text("適用ルール（任意）")
+                                Text(NSLocalizedString("適用ルール（任意）", comment: ""))
                                     .font(.system(size: 13, weight: .medium))
                                     .foregroundColor(.gray.opacity(0.7))
                                     .tracking(0.5)
@@ -314,7 +321,7 @@ struct AddTradeView: View {
                                         HStack {
                                             Image(systemName: "plus.circle")
                                                 .foregroundColor(.blue.opacity(0.7))
-                                            Text("ルールを選択")
+                                            Text(NSLocalizedString("ルールを選択", comment: ""))
                                                 .font(.system(size: 15, weight: .medium))
                                                 .foregroundColor(.blue.opacity(0.7))
                                                 .tracking(0.3)
@@ -349,7 +356,7 @@ struct AddTradeView: View {
                                             HStack {
                                                 Image(systemName: "plus.circle")
                                                     .foregroundColor(.blue.opacity(0.7))
-                                                Text("追加")
+                                                Text(NSLocalizedString("追加", comment: ""))
                                                     .font(.system(size: 14, weight: .medium))
                                                     .foregroundColor(.blue.opacity(0.7))
                                                     .tracking(0.3)
@@ -363,8 +370,157 @@ struct AddTradeView: View {
                                 }
                             }
 
+                            // Rule Checklist for Purchase
+                            if tradeType == "購入" {
+                                VStack(alignment: .leading, spacing: 12) {
+                                    HStack {
+                                        Text(NSLocalizedString("ルールチェック", comment: ""))
+                                            .font(.system(size: 13, weight: .medium))
+                                            .foregroundColor(.gray.opacity(0.7))
+                                            .tracking(0.5)
+
+                                        Spacer()
+
+                                        Button(action: checkAllRules) {
+                                            Text(NSLocalizedString("全部OK", comment: ""))
+                                                .font(.system(size: 13, weight: .medium))
+                                                .foregroundColor(.blue.opacity(0.7))
+                                        }
+                                    }
+
+                                    // Category Filter
+                                    ScrollView(.horizontal, showsIndicators: false) {
+                                        HStack(spacing: 8) {
+                                            ForEach(categories, id: \.self) { category in
+                                                Button(action: {
+                                                    selectedCategory = category
+                                                }) {
+                                                    Text(category)
+                                                        .font(.system(size: 13, weight: .medium))
+                                                        .foregroundColor(selectedCategory == category ? .white : .gray.opacity(0.7))
+                                                        .padding(.horizontal, 12)
+                                                        .padding(.vertical, 6)
+                                                        .background(
+                                                            selectedCategory == category ?
+                                                            Color.blue : Color.gray.opacity(0.1)
+                                                        )
+                                                        .cornerRadius(16)
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    // Rules Checklist
+                                    VStack(spacing: 8) {
+                                        ForEach(filteredRules, id: \.id) { rule in
+                                            Button(action: {
+                                                toggleRuleCheck(rule)
+                                            }) {
+                                                HStack(spacing: 12) {
+                                                    Image(systemName: checkedRules.contains(rule.id!) ? "checkmark.circle.fill" : "circle")
+                                                        .font(.system(size: 20))
+                                                        .foregroundColor(checkedRules.contains(rule.id!) ? .green : .gray.opacity(0.3))
+
+                                                    VStack(alignment: .leading, spacing: 4) {
+                                                        Text(rule.title ?? "")
+                                                            .font(.system(size: 14, weight: .medium))
+                                                            .foregroundColor(.black)
+                                                            .tracking(0.3)
+
+                                                        if let category = rule.category {
+                                                            Text(category)
+                                                                .font(.system(size: 11, weight: .medium))
+                                                                .foregroundColor(.gray.opacity(0.6))
+                                                        }
+                                                    }
+
+                                                    Spacer()
+                                                }
+                                                .padding(12)
+                                                .background(Color.white)
+                                                .overlay(
+                                                    RoundedRectangle(cornerRadius: 8)
+                                                        .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+                                                )
+                                                .cornerRadius(8)
+                                            }
+                                            .buttonStyle(PlainButtonStyle())
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Violation Section
+                            if !violatedRules.isEmpty {
+                                VStack(alignment: .leading, spacing: 10) {
+                                    Text(NSLocalizedString("違反ルール", comment: ""))
+                                        .font(.system(size: 13, weight: .medium))
+                                        .foregroundColor(.red.opacity(0.7))
+                                        .tracking(0.5)
+
+                                    VStack(spacing: 8) {
+                                        ForEach(Array(violatedRules), id: \.id) { rule in
+                                            HStack {
+                                                Image(systemName: "exclamationmark.triangle.fill")
+                                                    .font(.system(size: 14))
+                                                    .foregroundColor(.red.opacity(0.7))
+
+                                                Text(rule.title ?? "")
+                                                    .font(.system(size: 14, weight: .medium))
+                                                    .foregroundColor(.black)
+                                                    .tracking(0.3)
+
+                                                Spacer()
+
+                                                Button(action: { violatedRules.remove(rule) }) {
+                                                    Image(systemName: "xmark.circle.fill")
+                                                        .foregroundColor(.gray.opacity(0.4))
+                                                }
+                                            }
+                                            .padding(12)
+                                            .background(Color.red.opacity(0.05))
+                                            .overlay(
+                                                RoundedRectangle(cornerRadius: 8)
+                                                    .stroke(Color.red.opacity(0.2), lineWidth: 1)
+                                            )
+                                            .cornerRadius(8)
+                                        }
+
+                                        Button(action: { showViolationSelector = true }) {
+                                            HStack {
+                                                Image(systemName: "plus.circle")
+                                                    .foregroundColor(.red.opacity(0.7))
+                                                Text(NSLocalizedString("違反を追加", comment: ""))
+                                                    .font(.system(size: 14, weight: .medium))
+                                                    .foregroundColor(.red.opacity(0.7))
+                                                    .tracking(0.3)
+                                            }
+                                            .frame(maxWidth: .infinity)
+                                            .padding(10)
+                                            .background(Color.red.opacity(0.04))
+                                            .cornerRadius(8)
+                                        }
+                                    }
+                                }
+                            } else if tradeType == "購入" {
+                                Button(action: { showViolationSelector = true }) {
+                                    HStack {
+                                        Image(systemName: "plus.circle")
+                                            .foregroundColor(.red.opacity(0.7))
+                                        Text(NSLocalizedString("違反ルールを追加", comment: ""))
+                                            .font(.system(size: 14, weight: .medium))
+                                            .foregroundColor(.red.opacity(0.7))
+                                            .tracking(0.3)
+                                    }
+                                    .frame(maxWidth: .infinity)
+                                    .padding(12)
+                                    .background(Color.red.opacity(0.04))
+                                    .cornerRadius(8)
+                                }
+                            }
+
                             VStack(alignment: .leading, spacing: 10) {
-                                Text("タグ（任意）")
+                                Text(NSLocalizedString("タグ（任意）", comment: ""))
                                     .font(.system(size: 13, weight: .medium))
                                     .foregroundColor(.gray.opacity(0.7))
                                     .tracking(0.5)
@@ -380,7 +536,7 @@ struct AddTradeView: View {
                                         HStack(spacing: 4) {
                                             Image(systemName: "plus")
                                                 .font(.system(size: 12))
-                                            Text("タグを追加")
+                                            Text(NSLocalizedString("タグを追加", comment: ""))
                                                 .font(.system(size: 13))
                                         }
                                         .foregroundColor(.blue.opacity(0.7))
@@ -393,9 +549,9 @@ struct AddTradeView: View {
                             }
 
                             StylishTextEditor(
-                                label: "メモ（任意）",
+                                label: NSLocalizedString("メモ（任意）", comment: ""),
                                 text: $memo,
-                                placeholder: "取引に関するメモを入力...",
+                                placeholder: NSLocalizedString("取引に関するメモを入力...", comment: ""),
                                 minHeight: 100
                             )
                         }
@@ -409,14 +565,23 @@ struct AddTradeView: View {
             if let rule = preselectedRule {
                 selectedRules.insert(rule)
             }
+            loadRulesForChecklist()
+
+            // 広告をロード（プレミアムユーザーでない場合のみ）
+            if !RevenueCatManager.shared.isPremium {
+                interstitialAd.loadInterstitial()
+            }
         }
         .fullScreenCover(isPresented: $showRuleSelector) {
             RuleSelectorView(selectedRules: $selectedRules)
         }
-        .alert("タグを追加", isPresented: $showTagInput) {
-            TextField("タグ名", text: $newTag)
-            Button("キャンセル", role: .cancel) {}
-            Button("追加") {
+        .fullScreenCover(isPresented: $showViolationSelector) {
+            RuleSelectorView(selectedRules: $violatedRules)
+        }
+        .alert(NSLocalizedString("タグを追加", comment: ""), isPresented: $showTagInput) {
+            TextField(NSLocalizedString("タグ名", comment: ""), text: $newTag)
+            Button(NSLocalizedString("キャンセル", comment: ""), role: .cancel) {}
+            Button(NSLocalizedString("追加", comment: "")) {
                 if !newTag.isEmpty {
                     selectedTags.insert(newTag)
                     newTag = ""
@@ -425,8 +590,16 @@ struct AddTradeView: View {
         }
     }
 
+    private var filteredRules: [RulePolicy] {
+        if selectedCategory == "全て" {
+            return allRulesForChecklist.filter { $0.isActive }
+        } else {
+            return allRulesForChecklist.filter { $0.isActive && $0.category == selectedCategory }
+        }
+    }
+
     private var canSave: Bool {
-        if tradeType == "投資結果" {
+        if tradeType == "損益" {
             if inputMode == "詳細入力" {
                 return !stockName.isEmpty && !purchaseAmount.isEmpty && !saleAmount.isEmpty
             } else {
@@ -435,6 +608,36 @@ struct AddTradeView: View {
         } else {
             return !stockName.isEmpty && !quantity.isEmpty && !price.isEmpty
         }
+    }
+
+    private func loadRulesForChecklist() {
+        allRulesForChecklist = ruleRepository.fetchActiveRules()
+    }
+
+    private func checkAllRules() {
+        for rule in filteredRules {
+            if let id = rule.id {
+                checkedRules.insert(id)
+            }
+        }
+        updateViolatedRules()
+    }
+
+    private func toggleRuleCheck(_ rule: RulePolicy) {
+        guard let id = rule.id else { return }
+        if checkedRules.contains(id) {
+            checkedRules.remove(id)
+        } else {
+            checkedRules.insert(id)
+        }
+        updateViolatedRules()
+    }
+
+    private func updateViolatedRules() {
+        violatedRules = Set(allRulesForChecklist.filter { rule in
+            guard let id = rule.id else { return false }
+            return !checkedRules.contains(id)
+        })
     }
 
     private func calculateAmount() {
@@ -446,9 +649,9 @@ struct AddTradeView: View {
     }
 
     private func saveTrade() {
-        if tradeType == "投資結果" {
+        if tradeType == "損益" {
             if inputMode == "詳細入力" {
-                // 投資結果 + 詳細入力：購入金額と売却金額を保存
+                // 損益 + 詳細入力：購入金額と売却金額を保存
                 guard let purchase = Decimal(string: purchaseAmount),
                       let sale = Decimal(string: saleAmount) else { return }
 
@@ -472,7 +675,7 @@ struct AddTradeView: View {
                 trade.isShortSale = isShortSale
                 tradeRepository.updateTrade(trade)
             } else {
-                // 投資結果 + 差分入力：損益のみ
+                // 損益 + 差分入力：損益のみ
                 guard let amountDecimal = Decimal(string: directAmount) else { return }
 
                 _ = tradeRepository.createTrade(
@@ -505,7 +708,18 @@ struct AddTradeView: View {
             )
         }
 
-        dismiss()
+        // プレミアムユーザーでない場合、広告を表示
+        if !RevenueCatManager.shared.isPremium {
+            if interstitialAd.interstitialAdLoaded {
+                interstitialAd.presentInterstitial {
+                    dismiss()
+                }
+            } else {
+                dismiss()
+            }
+        } else {
+            dismiss()
+        }
     }
 
     private func formatNumber(_ number: Decimal) -> String {

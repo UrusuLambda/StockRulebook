@@ -17,6 +17,10 @@ enum SortOption: String, CaseIterable {
     case dateAsc = "古い順"
     case typeTradeFirst = "取引優先"
     case typeDiaryFirst = "日記優先"
+
+    var localizedString: String {
+        return NSLocalizedString(self.rawValue, comment: "")
+    }
 }
 
 struct RecordsView: View {
@@ -34,7 +38,9 @@ struct RecordsView: View {
     @State private var searchText = ""
     @State private var showSortMenu = false
     @State private var sortOption: SortOption = .dateDesc
-
+    @State private var expandedMonths: Set<String> = []
+    @StateObject private var interstitialAd = Interstitial()
+    
     var body: some View {
         ZStack {
             VStack(spacing: 0) {
@@ -65,7 +71,7 @@ struct RecordsView: View {
                             .font(.system(size: 16))
                             .foregroundColor(.gray.opacity(0.5))
 
-                        TextField("検索", text: $searchText)
+                        TextField(NSLocalizedString("検索", comment: ""), text: $searchText)
                             .font(.system(size: 16, weight: .regular))
                             .tracking(0.3)
 
@@ -84,6 +90,13 @@ struct RecordsView: View {
                     .padding(.bottom, 16)
                     .transition(.move(edge: .top).combined(with: .opacity))
                 }
+                
+                VStack{
+                    VStack{
+                        AdMobBannerView()
+                    }.frame(height:50)
+                    Spacer()
+                }.frame(height:80)
 
                 if filteredRecords.isEmpty {
                     VStack(spacing: 24) {
@@ -94,12 +107,12 @@ struct RecordsView: View {
                             .foregroundColor(.gray.opacity(0.2))
 
                         VStack(spacing: 8) {
-                            Text(searchText.isEmpty ? "記録がありません" : "検索結果なし")
+                            Text(searchText.isEmpty ? NSLocalizedString("記録がありません", comment: "") : NSLocalizedString("検索結果なし", comment: ""))
                                 .font(.system(size: 18, weight: .medium))
                                 .foregroundColor(.black.opacity(0.7))
                                 .tracking(0.5)
 
-                            Text(searchText.isEmpty ? "取引や日記を記録しましょう" : "別のキーワードで検索してください")
+                            Text(searchText.isEmpty ? NSLocalizedString("取引や日記を記録しましょう", comment: "") : NSLocalizedString("別のキーワードで検索してください", comment: ""))
                                 .font(.system(size: 14, weight: .regular))
                                 .foregroundColor(.gray.opacity(0.5))
                         }
@@ -107,18 +120,72 @@ struct RecordsView: View {
                         Spacer()
                     }
                 } else {
-                    ScrollView {
-                        LazyVStack(spacing: 16) {
-                            ForEach(filteredRecords) { record in
-                                RecordCard(record: record)
-                                    .onTapGesture {
-                                        selectedRecord = record
+                    if sortOption == .dateDesc {
+                        // Grouped by month with accordion
+                        let groupedRecords = groupRecordsByMonth(filteredRecords)
+
+                        ScrollView {
+                            LazyVStack(spacing: 16) {
+                                ForEach(Array(groupedRecords.keys.sorted(by: >)), id: \.self) { monthKey in
+                                    VStack(spacing: 0) {
+                                        // Month Header
+                                        Button(action: {
+                                            if expandedMonths.contains(monthKey) {
+                                                expandedMonths.remove(monthKey)
+                                            } else {
+                                                expandedMonths.insert(monthKey)
+                                            }
+                                        }) {
+                                            HStack {
+                                                Text(formatMonthKey(monthKey))
+                                                    .font(.system(size: 15, weight: .semibold))
+                                                    .foregroundColor(.black.opacity(0.8))
+
+                                                Spacer()
+
+                                                Image(systemName: expandedMonths.contains(monthKey) ? "chevron.down" : "chevron.right")
+                                                    .font(.system(size: 13, weight: .medium))
+                                                    .foregroundColor(.gray.opacity(0.5))
+                                            }
+                                            .padding(.horizontal, 20)
+                                            .padding(.vertical, 12)
+                                            .background(Color.gray.opacity(0.05))
+                                        }
+
+                                        // Records in this month
+                                        if expandedMonths.contains(monthKey) {
+                                            VStack(spacing: 12) {
+                                                ForEach(groupedRecords[monthKey] ?? []) { record in
+                                                    RecordCard(record: record)
+                                                        .onTapGesture {
+                                                            selectedRecord = record
+                                                        }
+                                                }
+                                            }
+                                            .padding(.horizontal, 20)
+                                            .padding(.vertical, 12)
+                                        }
                                     }
+                                }
                             }
+                            .padding(.top, 12)
+                            .padding(.bottom, 100)
                         }
-                        .padding(.horizontal, 20)
-                        .padding(.top, 12)
-                        .padding(.bottom, 100)
+                    } else {
+                        // Flat list for other sort options
+                        ScrollView {
+                            LazyVStack(spacing: 12) {
+                                ForEach(filteredRecords) { record in
+                                    RecordCard(record: record)
+                                        .onTapGesture {
+                                            selectedRecord = record
+                                        }
+                                }
+                            }
+                            .padding(.horizontal, 20)
+                            .padding(.top, 12)
+                            .padding(.bottom, 100)
+                        }
                     }
                 }
             }
@@ -154,6 +221,8 @@ struct RecordsView: View {
         .background(Color.white)
         .onAppear {
             refreshRecords()
+            
+            interstitialAd.loadInterstitial()
         }
         .onChange(of: searchText) { _ in
             filterAndSortRecords()
@@ -162,9 +231,9 @@ struct RecordsView: View {
             filterAndSortRecords()
         }
         .animation(.easeInOut(duration: 0.25), value: showSearch)
-        .confirmationDialog("並び替え", isPresented: $showSortMenu, titleVisibility: .visible) {
+        .confirmationDialog(NSLocalizedString("並び替え", comment: ""), isPresented: $showSortMenu, titleVisibility: .visible) {
             ForEach(SortOption.allCases, id: \.self) { option in
-                Button(option.rawValue) {
+                Button(option.localizedString) {
                     sortOption = option
                 }
             }
@@ -267,6 +336,36 @@ struct RecordsView: View {
 
         filteredRecords = records
     }
+
+    private func groupRecordsByMonth(_ records: [RecordItem]) -> [String: [RecordItem]] {
+        var grouped: [String: [RecordItem]] = [:]
+
+        for record in records {
+            let monthKey = monthKeyFromDate(record.date)
+            if grouped[monthKey] == nil {
+                grouped[monthKey] = []
+            }
+            grouped[monthKey]?.append(record)
+        }
+
+        return grouped
+    }
+
+    private func monthKeyFromDate(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM"
+        return formatter.string(from: date)
+    }
+
+    private func formatMonthKey(_ monthKey: String) -> String {
+        let components = monthKey.split(separator: "-")
+        if components.count == 2,
+           let year = Int(components[0]),
+           let month = Int(components[1]) {
+            return "\(year)年\(month)月"
+        }
+        return monthKey
+    }
 }
 
 struct RecordItem: Identifiable {
@@ -294,98 +393,212 @@ struct RecordItem: Identifiable {
 struct RecordCard: View {
     let record: RecordItem
 
+    var profitLossInfo: (profitLoss: Decimal, hasProfit: Bool)? {
+        if record.type == .trade,
+           let trade = record.trade,
+           trade.tradeType == "購入",
+           trade.saleDate != nil,
+           let buyAmount = trade.amount as Decimal?,
+           let saleAmount = trade.saleAmount as Decimal? {
+            let profitLoss = trade.isShortSale ? (buyAmount - saleAmount) : (saleAmount - buyAmount)
+            return (profitLoss, profitLoss >= 0)
+        }
+        return nil
+    }
+
+    var isProfitLossTrade: Bool {
+        if record.type == .trade,
+           let trade = record.trade {
+            return trade.saleDate != nil || (trade.saleAmount as Decimal? ?? 0) > 0
+        }
+        return false
+    }
+
     var body: some View {
         HStack(spacing: 0) {
-            Rectangle()
-                .fill(record.type == .trade ? Color.blue.opacity(0.7) : Color.purple.opacity(0.6))
+            // グラデーション左ボーダー
+            if let profitInfo = profitLossInfo {
+                LinearGradient(
+                    colors: profitInfo.hasProfit ?
+                        [Color.green, Color.green.opacity(0.7)] :
+                        [Color.red, Color.red.opacity(0.7)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
                 .frame(width: 4)
+            } else {
+                LinearGradient(
+                    colors: record.type == .trade ?
+                        [Color.blue, Color.blue.opacity(0.7)] :
+                        [Color.purple, Color.purple.opacity(0.7)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(width: 4)
+            }
 
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     HStack(spacing: 6) {
                         Image(systemName: record.type == .trade ? "yensign.circle.fill" : "book.fill")
-                            .font(.system(size: 12))
-                            .foregroundColor(record.type == .trade ? .blue.opacity(0.7) : .purple.opacity(0.7))
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundColor(record.type == .trade ? (isProfitLossTrade ? .green.opacity(0.8) : .blue.opacity(0.8)) : .purple.opacity(0.8))
 
-                        Text(record.type == .trade ? "取引" : "日記")
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundColor(record.type == .trade ? .blue.opacity(0.7) : .purple.opacity(0.7))
+                        Text(record.type == .trade ? (isProfitLossTrade ? NSLocalizedString("損益", comment: "") : NSLocalizedString("取引", comment: "")) : NSLocalizedString("日記", comment: ""))
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundColor(record.type == .trade ? (isProfitLossTrade ? .green.opacity(0.8) : .blue.opacity(0.8)) : .purple.opacity(0.8))
                             .tracking(0.3)
                     }
 
                     Spacer()
 
                     Text(record.date.formatted(date: .abbreviated, time: .omitted))
-                        .font(.system(size: 12, weight: .regular))
+                        .font(.system(size: 11, weight: .semibold))
                         .foregroundColor(.gray.opacity(0.5))
                 }
 
                 if record.type == .trade, let trade = record.trade {
                     VStack(alignment: .leading, spacing: 6) {
-                        HStack {
+                        HStack(alignment: .center, spacing: 8) {
                             Text(trade.stockName ?? "")
-                                .font(.system(size: 17, weight: .semibold))
-                                .foregroundColor(.black)
-                                .tracking(0.2)
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundColor(.black.opacity(0.9))
+                                .tracking(0.3)
 
                             if trade.tradeType == "購入" && trade.saleDate != nil {
-                                Text("売却済み")
-                                    .font(.system(size: 11, weight: .semibold))
+                                Text(NSLocalizedString("売却済み", comment: ""))
+                                    .font(.system(size: 9, weight: .black))
                                     .foregroundColor(.white)
-                                    .padding(.horizontal, 8)
+                                    .padding(.horizontal, 7)
                                     .padding(.vertical, 3)
-                                    .background(Color.green.opacity(0.8))
-                                    .cornerRadius(4)
+                                    .background(
+                                        LinearGradient(
+                                            colors: [Color.green, Color.green.opacity(0.8)],
+                                            startPoint: .leading,
+                                            endPoint: .trailing
+                                        )
+                                    )
+                                    .cornerRadius(6)
+                                    .shadow(color: Color.green.opacity(0.3), radius: 3, x: 0, y: 1)
                             }
-                        }
-
-                        HStack {
-                            Text(trade.tradeType ?? "")
-                                .font(.system(size: 14, weight: .medium))
-                                .foregroundColor(trade.tradeType == "購入" ? .blue : .red)
 
                             Spacer()
-
-                            if let amount = trade.amount as Decimal? {
-                                Text("¥\(formatNumber(amount))")
-                                    .font(.system(size: 16, weight: .bold))
-                                    .foregroundColor(.black)
-                            }
                         }
 
                         // Show profit/loss if purchase has sale info
-                        if trade.tradeType == "購入" && trade.saleDate != nil {
-                            if let buyAmount = trade.amount as Decimal?,
-                               let saleAmount = trade.saleAmount as Decimal? {
-                                let profitLoss = trade.isShortSale ? (buyAmount - saleAmount) : (saleAmount - buyAmount)
-                                HStack {
-                                    Text("損益")
-                                        .font(.system(size: 12, weight: .medium))
-                                        .foregroundColor(.gray.opacity(0.6))
+                        if let profitInfo = profitLossInfo {
+                            // Profit/Loss - コンパクトに
+                            HStack(spacing: 8) {
+                                Image(systemName: profitInfo.hasProfit ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
+                                    .font(.system(size: 16))
+                                    .foregroundColor(profitInfo.hasProfit ? .green : .red)
 
-                                    Spacer()
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("\(profitInfo.profitLoss >= 0 ? "+" : "")¥\(formatNumber(abs(profitInfo.profitLoss)))")
+                                        .font(.system(size: 18, weight: .black))
+                                        .foregroundColor(profitInfo.hasProfit ? .green : .red)
+                                        .tracking(0.3)
 
-                                    Text("\(profitLoss >= 0 ? "+" : "")¥\(formatNumber(abs(profitLoss)))")
-                                        .font(.system(size: 14, weight: .bold))
-                                        .foregroundColor(profitLoss >= 0 ? .green.opacity(0.8) : .red.opacity(0.8))
+                                    // Purchase and Sale amounts (small)
+                                    HStack(spacing: 10) {
+                                        if let buyAmount = trade.amount as Decimal? {
+                                            Text(NSLocalizedString("購入", comment: "") + " ¥\(formatNumber(buyAmount))")
+                                                .font(.system(size: 10, weight: .medium))
+                                                .foregroundColor(.gray.opacity(0.6))
+                                        }
+                                        if let saleAmount = trade.saleAmount as Decimal? {
+                                            Text(NSLocalizedString("売却", comment: "") + " ¥\(formatNumber(saleAmount))")
+                                                .font(.system(size: 10, weight: .medium))
+                                                .foregroundColor(.gray.opacity(0.6))
+                                        }
+                                    }
+                                }
+
+                                Spacer()
+                            }
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 8)
+                            .background(
+                                LinearGradient(
+                                    colors: profitInfo.hasProfit ?
+                                        [Color.green.opacity(0.08), Color.green.opacity(0.12)] :
+                                        [Color.red.opacity(0.08), Color.red.opacity(0.12)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
+                            .cornerRadius(8)
+                            .shadow(
+                                color: profitInfo.hasProfit ? Color.green.opacity(0.15) : Color.red.opacity(0.15),
+                                radius: 4,
+                                x: 0,
+                                y: 2
+                            )
+                        } else {
+                            // No profit/loss - show standard trade type and amount
+                            HStack(alignment: .bottom, spacing: 8) {
+                                Text(trade.tradeType ?? "")
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundColor(trade.tradeType == "購入" ? .blue.opacity(0.7) : .red.opacity(0.7))
+
+                                Spacer()
+
+                                if let amount = trade.amount as Decimal? {
+                                    Text("¥\(formatNumber(amount))")
+                                        .font(.system(size: 15, weight: .bold))
+                                        .foregroundColor(.black.opacity(0.85))
+                                        .tracking(0.2)
                                 }
                             }
                         }
                     }
                 } else if record.type == .diary, let reflection = record.reflection {
                     Text(reflection.content ?? "")
-                        .font(.system(size: 15, weight: .regular))
+                        .font(.system(size: 14, weight: .regular))
                         .foregroundColor(.black.opacity(0.8))
-                        .lineLimit(3)
-                        .lineSpacing(4)
-                        .tracking(0.3)
+                        .lineLimit(2)
+                        .lineSpacing(3)
+                        .tracking(0.2)
                 }
             }
-            .padding(16)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
         }
-        .background(Color.white)
+        .background(
+            ZStack {
+                // ベース背景
+                Color.white
+
+                // 損益に応じたグラデーションオーバーレイ
+                if let profitInfo = profitLossInfo {
+                    LinearGradient(
+                        colors: profitInfo.hasProfit ?
+                            [Color.green.opacity(0.03), Color.green.opacity(0.05), Color.clear] :
+                            [Color.red.opacity(0.03), Color.red.opacity(0.05), Color.clear],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                }
+            }
+        )
         .cornerRadius(12)
-        .shadow(color: Color.black.opacity(0.03), radius: 10, x: 0, y: 4)
+        .shadow(color: Color.black.opacity(0.04), radius: 6, x: 0, y: 2)
+        .shadow(color: Color.black.opacity(0.06), radius: 12, x: 0, y: 4)
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(
+                    LinearGradient(
+                        colors: profitLossInfo != nil ?
+                            (profitLossInfo!.hasProfit ?
+                                [Color.green.opacity(0.15), Color.green.opacity(0.08)] :
+                                [Color.red.opacity(0.15), Color.red.opacity(0.08)]) :
+                            [Color.gray.opacity(0.06), Color.gray.opacity(0.03)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 1
+                )
+        )
     }
 
     private func formatNumber(_ number: Decimal) -> String {
@@ -414,7 +627,7 @@ struct AddRecordTypeSelector: View {
                             .font(.system(size: 22))
                             .foregroundColor(.blue)
 
-                        Text("取引を記録")
+                        Text(NSLocalizedString("取引を記録", comment: ""))
                             .font(.system(size: 17, weight: .medium))
                             .foregroundColor(.black)
                             .tracking(0.3)
@@ -436,7 +649,7 @@ struct AddRecordTypeSelector: View {
                             .font(.system(size: 22))
                             .foregroundColor(.purple)
 
-                        Text("日記を記録")
+                        Text(NSLocalizedString("日記を記録", comment: ""))
                             .font(.system(size: 17, weight: .medium))
                             .foregroundColor(.black)
                             .tracking(0.3)
@@ -462,6 +675,7 @@ struct AddRecordTypeSelector: View {
 
 struct TradeDetailView: View {
     @Environment(\.dismiss) var dismiss
+    @Environment(\.managedObjectContext) private var viewContext
     @StateObject private var tradeRepository = TradeRepository()
 
     let trade: Trade
@@ -481,6 +695,7 @@ struct TradeDetailView: View {
     @State private var saleQuantity = ""
     @State private var hasSaleInfo = false
     @State private var showAddSaleInfo = false
+    @State private var refreshTrigger = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -495,13 +710,13 @@ struct TradeDetailView: View {
 
                 if isEditing {
                     Button(action: { saveTrade() }) {
-                        Text("保存")
+                        Text(NSLocalizedString("保存", comment: ""))
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundColor(.blue)
                     }
                 } else {
                     Button(action: { startEditing() }) {
-                        Text("編集")
+                        Text(NSLocalizedString("編集", comment: ""))
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundColor(.blue)
                     }
@@ -539,7 +754,7 @@ struct TradeDetailView: View {
                             )
 
                             VStack(alignment: .leading, spacing: 10) {
-                                Text("取引種別")
+                                Text(NSLocalizedString("取引種別", comment: ""))
                                     .font(.system(size: 13, weight: .medium))
                                     .foregroundColor(.gray.opacity(0.7))
                                     .tracking(0.5)
@@ -612,7 +827,7 @@ struct TradeDetailView: View {
                                         .padding(.vertical, 8)
 
                                     HStack {
-                                        Text("売却情報（任意）")
+                                        Text(NSLocalizedString("売却情報（任意）", comment: ""))
                                             .font(.system(size: 15, weight: .semibold))
                                             .foregroundColor(.black.opacity(0.8))
                                             .tracking(0.5)
@@ -652,7 +867,7 @@ struct TradeDetailView: View {
                     } else {
                         VStack(alignment: .leading, spacing: 20) {
                             VStack(alignment: .leading, spacing: 8) {
-                                Text("銘柄")
+                                Text(NSLocalizedString("銘柄", comment: ""))
                                     .font(.system(size: 13, weight: .medium))
                                     .foregroundColor(.gray.opacity(0.7))
                                     .tracking(0.5)
@@ -674,23 +889,23 @@ struct TradeDetailView: View {
 
                             VStack(alignment: .leading, spacing: 16) {
                                 DetailRow(
-                                    label: "取引種別",
+                                    label: NSLocalizedString("取引種別", comment: ""),
                                     value: trade.tradeType ?? "",
                                     valueColor: trade.tradeType == "購入" ? .blue : .red
                                 )
 
                                 DetailRow(
-                                    label: "数量",
-                                    value: "\(trade.quantity)株"
+                                    label: NSLocalizedString("数量", comment: ""),
+                                    value: "\(trade.quantity)" + NSLocalizedString("株", comment: "")
                                 )
 
                                 DetailRow(
-                                    label: "単価",
+                                    label: NSLocalizedString("単価", comment: ""),
                                     value: "¥\(formatNumber(trade.price as Decimal? ?? 0))"
                                 )
 
                                 DetailRow(
-                                    label: "合計金額",
+                                    label: NSLocalizedString("合計金額", comment: ""),
                                     value: "¥\(formatNumber(trade.amount as Decimal? ?? 0))",
                                     valueColor: .blue,
                                     isLarge: true
@@ -699,7 +914,7 @@ struct TradeDetailView: View {
                                 if let currentPriceDecimal = Decimal(string: currentPrice), currentPriceDecimal > 0 {
                                     let profitLoss = (currentPriceDecimal - (trade.price as Decimal? ?? 0)) * Decimal(trade.quantity)
                                     DetailRow(
-                                        label: trade.tradeType == "購入" ? "含み損益" : "実現損益",
+                                        label: trade.tradeType == "購入" ? NSLocalizedString("含み損益", comment: "") : NSLocalizedString("実現損益", comment: ""),
                                         value: "\(profitLoss >= 0 ? "+" : "")¥\(formatNumber(abs(profitLoss)))",
                                         valueColor: profitLoss >= 0 ? .green : .red,
                                         isLarge: true
@@ -707,13 +922,13 @@ struct TradeDetailView: View {
                                 }
 
                                 DetailRow(
-                                    label: "取引日",
+                                    label: NSLocalizedString("取引日", comment: ""),
                                     value: trade.tradeDate?.formatted(date: .long, time: .omitted) ?? ""
                                 )
 
                                 if let tradeMemo = trade.memo, !tradeMemo.isEmpty {
                                     VStack(alignment: .leading, spacing: 8) {
-                                        Text("メモ")
+                                        Text(NSLocalizedString("メモ", comment: ""))
                                             .font(.system(size: 13, weight: .medium))
                                             .foregroundColor(.gray.opacity(0.7))
                                             .tracking(0.5)
@@ -742,28 +957,28 @@ struct TradeDetailView: View {
                                         .padding(.vertical, 8)
 
                                     VStack(alignment: .leading, spacing: 16) {
-                                        Text("売却情報")
+                                        Text(NSLocalizedString("売却情報", comment: ""))
                                             .font(.system(size: 15, weight: .semibold))
                                             .foregroundColor(.black.opacity(0.8))
                                             .tracking(0.5)
 
                                         DetailRow(
-                                            label: "売却日",
+                                            label: NSLocalizedString("売却日", comment: ""),
                                             value: trade.saleDate?.formatted(date: .long, time: .omitted) ?? ""
                                         )
 
                                         DetailRow(
-                                            label: "売却数量",
-                                            value: "\(trade.saleQuantity)株"
+                                            label: NSLocalizedString("売却数量", comment: ""),
+                                            value: "\(trade.saleQuantity)" + NSLocalizedString("株", comment: "")
                                         )
 
                                         DetailRow(
-                                            label: "売却単価",
+                                            label: NSLocalizedString("売却単価", comment: ""),
                                             value: "¥\(formatNumber(trade.salePrice as Decimal? ?? 0))"
                                         )
 
                                         DetailRow(
-                                            label: "売却金額",
+                                            label: NSLocalizedString("売却金額", comment: ""),
                                             value: "¥\(formatNumber(trade.saleAmount as Decimal? ?? 0))",
                                             valueColor: .red,
                                             isLarge: true
@@ -774,7 +989,7 @@ struct TradeDetailView: View {
                                            let saleAmount = trade.saleAmount as Decimal? {
                                             let profitLoss = trade.isShortSale ? (buyAmount - saleAmount) : (saleAmount - buyAmount)
                                             HStack {
-                                                Text("実現損益")
+                                                Text(NSLocalizedString("実現損益", comment: ""))
                                                     .font(.system(size: 15, weight: .medium))
                                                     .tracking(0.3)
                                                     .foregroundColor(.gray.opacity(0.7))
@@ -809,7 +1024,7 @@ struct TradeDetailView: View {
                                 // Pairing section
                                 VStack(alignment: .leading, spacing: 12) {
                                     HStack {
-                                        Text(trade.tradeType == "購入" ? "売却取引" : "購入取引")
+                                        Text(trade.tradeType == "購入" ? NSLocalizedString("売却取引", comment: "") : NSLocalizedString("購入取引", comment: ""))
                                             .font(.system(size: 13, weight: .medium))
                                             .foregroundColor(.gray.opacity(0.7))
                                             .tracking(0.5)
@@ -821,7 +1036,7 @@ struct TradeDetailView: View {
                                                 HStack(spacing: 4) {
                                                     Image(systemName: "link")
                                                         .font(.system(size: 12))
-                                                    Text("ペアリング")
+                                                    Text(NSLocalizedString("ペアリング", comment: ""))
                                                         .font(.system(size: 13, weight: .medium))
                                                         .tracking(0.3)
                                                 }
@@ -891,7 +1106,7 @@ struct TradeDetailView: View {
                                            let sellAmount = sellTrade.amount as Decimal? {
                                             let profitLoss = buyTrade.isShortSale ? (buyAmount - sellAmount) : (sellAmount - buyAmount)
                                             HStack {
-                                                Text("実現損益")
+                                                Text(NSLocalizedString("実現損益", comment: ""))
                                                     .font(.system(size: 15, weight: .medium))
                                                     .tracking(0.3)
                                                     .foregroundColor(.gray.opacity(0.7))
@@ -921,7 +1136,7 @@ struct TradeDetailView: View {
                                                 .font(.system(size: 24, weight: .thin))
                                                 .foregroundColor(.gray.opacity(0.2))
 
-                                            Text("ペアリングなし")
+                                            Text(NSLocalizedString("ペアリングなし", comment: ""))
                                                 .font(.system(size: 14, weight: .regular))
                                                 .tracking(0.3)
                                                 .foregroundColor(.gray.opacity(0.5))
@@ -932,7 +1147,7 @@ struct TradeDetailView: View {
                                 }
 
                                 // Sale button for purchase trades without sale info
-                                if trade.tradeType == "購入" && trade.saleDate == nil && !isEditing {
+                                if trade.tradeType == "購入" && trade.tradeType != "損益" && trade.saleDate == nil && !isEditing {
                                     Rectangle()
                                         .fill(Color.gray.opacity(0.1))
                                         .frame(height: 1)
@@ -943,7 +1158,7 @@ struct TradeDetailView: View {
                                             Image(systemName: "yensign.circle.fill")
                                                 .font(.system(size: 24, weight: .medium))
 
-                                            Text("売却")
+                                            Text(NSLocalizedString("売却", comment: ""))
                                                 .font(.system(size: 18, weight: .semibold))
                                                 .tracking(0.5)
 
@@ -984,9 +1199,13 @@ struct TradeDetailView: View {
         .fullScreenCover(isPresented: $showAddSaleInfo) {
             AddSaleInfoView(trade: trade)
                 .onDisappear {
+                    // Refresh the object from Core Data
+                    viewContext.refresh(trade, mergeChanges: true)
                     loadTradeData()
+                    refreshTrigger.toggle()
                 }
         }
+        .id(refreshTrigger)
     }
 
     private func loadTradeData() {
@@ -1105,7 +1324,7 @@ struct TradePairSelectorView: View {
 
                 Spacer()
 
-                Text(trade.tradeType == "購入" ? "売却取引を選択" : "購入取引を選択")
+                Text(trade.tradeType == "購入" ? NSLocalizedString("売却取引を選択", comment: "") : NSLocalizedString("購入取引を選択", comment: ""))
                     .font(.system(size: 18, weight: .semibold))
                     .tracking(0.5)
 
@@ -1129,7 +1348,7 @@ struct TradePairSelectorView: View {
                         .font(.system(size: 56, weight: .thin))
                         .foregroundColor(.gray.opacity(0.2))
 
-                    Text(trade.tradeType == "購入" ? "売却取引がありません" : "購入取引がありません")
+                    Text(trade.tradeType == "購入" ? NSLocalizedString("売却取引がありません", comment: "") : NSLocalizedString("購入取引がありません", comment: ""))
                         .font(.system(size: 16, weight: .medium))
                         .tracking(0.3)
                         .foregroundColor(.gray.opacity(0.6))

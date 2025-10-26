@@ -76,11 +76,11 @@ struct OnboardingView: View {
                     )
 
                 VStack(spacing: 12) {
-                    Text("StockRulebook")
+                    Text(NSLocalizedString("StockRulebook", comment: ""))
                         .font(.system(size: 32, weight: .bold))
                         .foregroundColor(.black)
 
-                    Text("投資のルールを記録し、\n振り返りながら成長する")
+                    Text(NSLocalizedString("投資のルールを記録し、\n振り返りながら成長する", comment: ""))
                         .font(.system(size: 16, weight: .regular))
                         .foregroundColor(.gray.opacity(0.7))
                         .multilineTextAlignment(.center)
@@ -95,7 +95,7 @@ struct OnboardingView: View {
                     currentStep = 1
                 }
             }) {
-                Text("はじめる")
+                Text(NSLocalizedString("はじめる", comment: ""))
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
@@ -117,11 +117,11 @@ struct OnboardingView: View {
     private var investmentStyleStep: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 12) {
-                Text("投資スタイル")
+                Text(NSLocalizedString("投資スタイル", comment: ""))
                     .font(.system(size: 30, weight: .bold))
                     .foregroundColor(.black)
 
-                Text("複数選択可能です")
+                Text(NSLocalizedString("複数選択可能です", comment: ""))
                     .font(.system(size: 15))
                     .foregroundColor(.gray.opacity(0.6))
             }
@@ -149,32 +149,33 @@ struct OnboardingView: View {
                 .padding(.horizontal, 28)
             }
 
-            Button(action: {
-                withAnimation(.easeInOut(duration: 0.3)) {
-                    currentStep = 2
+            VStack(spacing: 12) {
+                Button(action: {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        currentStep = 2
+                    }
+                }) {
+                    Text(selectedInvestmentStyles.isEmpty ? NSLocalizedString("スキップ", comment: "") : NSLocalizedString("次へ", comment: ""))
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 16)
+                        .background(
+                            LinearGradient(
+                                colors: [Color.blue, Color.blue.opacity(0.8)],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                        .cornerRadius(12)
                 }
-            }) {
-                Text("次へ")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 16)
-                    .background(
-                        Group {
-                            if selectedInvestmentStyles.isEmpty {
-                                Color.gray.opacity(0.3)
-                            } else {
-                                LinearGradient(
-                                    colors: [Color.blue, Color.blue.opacity(0.8)],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                            }
-                        }
-                    )
-                    .cornerRadius(12)
+
+                if selectedInvestmentStyles.isEmpty {
+                    Text(NSLocalizedString("後で設定できます", comment: ""))
+                        .font(.system(size: 13))
+                        .foregroundColor(.gray.opacity(0.5))
+                }
             }
-            .disabled(selectedInvestmentStyles.isEmpty)
             .padding(.horizontal, 40)
             .padding(.vertical, 30)
         }
@@ -183,11 +184,11 @@ struct OnboardingView: View {
     private var policySelectionStep: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 12) {
-                Text("おすすめルール")
+                Text(NSLocalizedString("おすすめルール", comment: ""))
                     .font(.system(size: 30, weight: .bold))
                     .foregroundColor(.black)
 
-                Text("気になるルールを選択")
+                Text(NSLocalizedString("気になるルールを選択", comment: ""))
                     .font(.system(size: 15))
                     .foregroundColor(.gray.opacity(0.6))
             }
@@ -219,7 +220,7 @@ struct OnboardingView: View {
                     currentStep = 3
                 }
             }) {
-                Text("次へ")
+                Text(NSLocalizedString("次へ", comment: ""))
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
@@ -254,11 +255,11 @@ struct OnboardingView: View {
                     )
 
                 VStack(spacing: 12) {
-                    Text("準備完了")
+                    Text(NSLocalizedString("準備完了", comment: ""))
                         .font(.system(size: 32, weight: .bold))
                         .foregroundColor(.black)
 
-                    Text("投資を始めましょう")
+                    Text(NSLocalizedString("投資を始めましょう", comment: ""))
                         .font(.system(size: 16, weight: .regular))
                         .foregroundColor(.gray.opacity(0.7))
                 }
@@ -269,7 +270,7 @@ struct OnboardingView: View {
             Button(action: {
                 completeOnboarding()
             }) {
-                Text("始める")
+                Text(NSLocalizedString("始める", comment: ""))
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)

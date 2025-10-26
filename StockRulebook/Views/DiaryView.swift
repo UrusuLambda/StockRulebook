@@ -23,7 +23,7 @@ struct DiaryView: View {
                         .font(.system(size: 56))
                         .foregroundColor(.gray.opacity(0.25))
 
-                    Text("日記がありません")
+                    Text(NSLocalizedString("日記がありません", comment: ""))
                         .font(.system(size: 17, weight: .medium))
                         .foregroundColor(.gray.opacity(0.6))
 

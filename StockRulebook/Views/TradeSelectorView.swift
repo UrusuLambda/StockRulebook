@@ -27,14 +27,14 @@ struct TradeSelectorView: View {
 
                 Spacer()
 
-                Text("取引を選択")
+                Text(NSLocalizedString("取引を選択", comment: ""))
                     .font(.system(size: 18, weight: .semibold))
                     .tracking(0.5)
 
                 Spacer()
 
                 Button(action: { linkTrades() }) {
-                    Text("リンク")
+                    Text(NSLocalizedString("リンク", comment: ""))
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(selectedTrades.isEmpty ? .gray.opacity(0.4) : .blue)
                 }
