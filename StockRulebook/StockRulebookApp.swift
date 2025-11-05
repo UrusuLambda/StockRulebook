@@ -6,12 +6,14 @@
 //
 
 import SwiftUI
+import AppTrackingTransparency
 
 @main
 struct StockRulebookApp: App {
     let persistenceController = PersistenceController.shared
     @State private var isOnboardingComplete = false
     @State private var isLoading = true
+    @State private var shouldRequestATT = false
 
     var body: some Scene {
         WindowGroup {
@@ -26,12 +28,31 @@ struct StockRulebookApp: App {
                 } else {
                     ContentView()
                         .environment(\.managedObjectContext, persistenceController.container.viewContext)
+                        .onAppear {
+                            checkATTStatus()
+                        }
                 }
             }
             .onAppear {
                 initializeApp()
             }
         }
+    }
+
+    private func checkATTStatus() {
+        #if !targetEnvironment(simulator)
+        if #available(iOS 14, *) {
+            let status = ATTrackingManager.trackingAuthorizationStatus
+            if status == .notDetermined {
+                // 2秒待ってからATTダイアログを表示（App Store reviewガイドライン準拠）
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                    ATTrackingManager.requestTrackingAuthorization { status in
+                        print("ATT status: \(status.rawValue)")
+                    }
+                }
+            }
+        }
+        #endif
     }
 
     private func initializeApp() {

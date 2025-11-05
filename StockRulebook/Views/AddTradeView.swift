@@ -649,16 +649,18 @@ struct AddTradeView: View {
     }
 
     private func saveTrade() {
+        var trade: Trade
+
         if tradeType == "損益" {
             if inputMode == "詳細入力" {
                 // 損益 + 詳細入力：購入金額と売却金額を保存
                 guard let purchase = Decimal(string: purchaseAmount),
                       let sale = Decimal(string: saleAmount) else { return }
 
-                let trade = tradeRepository.createTrade(
+                trade = tradeRepository.createTrade(
                     stockName: stockName,
                     stockCode: stockCode.isEmpty ? nil : stockCode,
-                    tradeType: "購入",
+                    tradeType: "損益",
                     amount: purchase,
                     quantity: 0,
                     price: 0,
@@ -673,29 +675,34 @@ struct AddTradeView: View {
                 trade.saleQuantity = 0
                 trade.salePrice = 0
                 trade.isShortSale = isShortSale
-                tradeRepository.updateTrade(trade)
             } else {
-                // 損益 + 差分入力：損益のみ
+                // 損益 + 差分入力：損益のみ（損益額を直接記録）
                 guard let amountDecimal = Decimal(string: directAmount) else { return }
 
-                _ = tradeRepository.createTrade(
+                trade = tradeRepository.createTrade(
                     stockName: stockName,
                     stockCode: stockCode.isEmpty ? nil : stockCode,
-                    tradeType: "購入",
-                    amount: amountDecimal,
+                    tradeType: "損益",
+                    amount: 0,
                     quantity: 0,
                     price: 0,
                     tradeDate: tradeDate,
                     memo: memo.isEmpty ? nil : memo,
                     appliedRules: Array(selectedRules)
                 )
+
+                // 売却情報を設定して損益を記録
+                trade.saleDate = tradeDate
+                trade.saleAmount = NSDecimalNumber(decimal: amountDecimal)
+                trade.saleQuantity = 0
+                trade.salePrice = 0
             }
         } else {
             // 購入・売却
             guard let quantityInt = Int32(quantity),
                   let priceDecimal = Decimal(string: price) else { return }
 
-            _ = tradeRepository.createTrade(
+            trade = tradeRepository.createTrade(
                 stockName: stockName,
                 stockCode: stockCode.isEmpty ? nil : stockCode,
                 tradeType: tradeType,
@@ -708,8 +715,15 @@ struct AddTradeView: View {
             )
         }
 
-        // プレミアムユーザーでない場合、広告を表示
-        if !RevenueCatManager.shared.isPremium {
+        // タグを保存
+        if !selectedTags.isEmpty {
+            trade.tags = Array(selectedTags)
+        }
+
+        tradeRepository.updateTrade(trade)
+
+        // プレミアムユーザーでない場合、3回に1回広告を表示
+        if !RevenueCatManager.shared.isPremium && shouldShowInterstitialAd() {
             if interstitialAd.interstitialAdLoaded {
                 interstitialAd.presentInterstitial {
                     dismiss()

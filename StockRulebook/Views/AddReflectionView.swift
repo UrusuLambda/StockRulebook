@@ -12,6 +12,7 @@ struct AddReflectionView: View {
     @StateObject private var reflectionRepository = ReflectionRepository()
     @StateObject private var interstitialAd = Interstitial()
 
+    @State private var title = ""
     @State private var content = ""
     @State private var reflectionDate = Date()
     @State private var selectedTags: Set<String> = []
@@ -63,6 +64,12 @@ struct AddReflectionView: View {
 
                         VStack(spacing: 20) {
                             StylishDatePicker(selectedDate: $reflectionDate, label: NSLocalizedString("日付", comment: ""))
+
+                            StylishTextField(
+                                label: NSLocalizedString("タイトル（任意）", comment: ""),
+                                text: $title,
+                                placeholder: NSLocalizedString("例: 市場急落", comment: "")
+                            )
 
                             StylishTextEditor(
                                 label: NSLocalizedString("内容", comment: ""),
@@ -129,13 +136,25 @@ struct AddReflectionView: View {
     }
 
     private func saveReflection() {
-        _ = reflectionRepository.createReflection(
+        let reflection = reflectionRepository.createReflection(
             content: content,
             reflectionDate: reflectionDate
         )
 
-        // プレミアムユーザーでない場合、広告を表示
-        if !RevenueCatManager.shared.isPremium {
+        // タイトルを保存
+        if !title.isEmpty {
+            reflection.title = title
+        }
+
+        // タグを保存
+        if !selectedTags.isEmpty {
+            reflection.tags = Array(selectedTags)
+        }
+
+        reflectionRepository.updateReflection(reflection)
+
+        // プレミアムユーザーでない場合、3回に1回広告を表示
+        if !RevenueCatManager.shared.isPremium && shouldShowInterstitialAd() {
             if interstitialAd.interstitialAdLoaded {
                 interstitialAd.presentInterstitial {
                     dismiss()

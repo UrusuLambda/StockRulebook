@@ -2,16 +2,110 @@
   "sourceLanguage" : "ja",
   "strings" : {
     "" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ""
+          }
+        }
+      }
     },
     "(%@)" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(%@)"
+          }
+        }
+      }
     },
     "/月" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "/month"
+          }
+        }
+      }
+    },
+    "\\(counts.buys)件" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\\(counts.buys) trades"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\\(counts.buys)件"
+          }
+        }
+      }
+    },
+    "\\(counts.sells)件" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\\(counts.sells) trades"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\\(counts.sells)件"
+          }
+        }
+      }
+    },
+    "\\(day)日" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day \\(day)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\\(day)日"
+          }
+        }
+      }
+    },
+    "\\(year)年\\(month)月" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\\(month)/\\(year)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\\(year)年\\(month)月"
+          }
+        }
+      }
     },
     "%@%@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@%@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "new",
@@ -22,6 +116,12 @@
     },
     "%@%@%%" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@%@%%"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "new",
@@ -32,6 +132,12 @@
     },
     "%@¥%@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@¥%@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "new",
@@ -41,10 +147,23 @@
       }
     },
     "%lld" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld"
+          }
+        }
+      }
     },
     "%lld. %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld. %@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "new",
@@ -54,22 +173,115 @@
       }
     },
     "%lld日" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld days"
+          }
+        }
+      }
     },
     "•" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "•"
+          }
+        }
+      }
     },
     "¥" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¥"
+          }
+        }
+      }
     },
     "¥%@" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¥%@"
+          }
+        }
+      }
+    },
+    "M月d日（EEEE）" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EEEE, MMM d"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "M月d日（EEEE）"
+          }
+        }
+      }
     },
     "OK" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "PER15倍以下" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P/E Ratio ≤ 15x"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PER15倍以下"
+          }
+        }
+      }
     },
     "PREMIUM" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PREMIUM"
+          }
+        }
+      }
+    },
+    "RSI30以下で買い" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buy when RSI ≤ 30"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RSI30以下で買い"
+          }
+        }
+      }
     },
     "StockRulebook" : {
       "localizations" : {
@@ -87,6 +299,9 @@
         }
       }
     },
+    "あなたの意見が私たちの励みになります" : {
+
+    },
     "アノマリー" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -103,6 +318,9 @@
           }
         }
       }
+    },
+    "アプリを楽しんでいますか？" : {
+
     },
     "アプリ情報" : {
       "localizations" : {
@@ -138,16 +356,61 @@
       }
     },
     "インタースティシャル広告の表示に失敗しました" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to display interstitial ad"
+          }
+        }
+      }
     },
     "インタースティシャル広告を表示しました" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interstitial ad displayed"
+          }
+        }
+      }
     },
     "インタースティシャル広告を閉じました" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interstitial ad closed"
+          }
+        }
+      }
     },
     "エラー" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error"
+          }
+        }
+      }
+    },
+    "エントリー" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entry"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エントリー"
+          }
+        }
+      }
     },
     "おすすめルール" : {
       "localizations" : {
@@ -213,6 +476,23 @@
         }
       }
     },
+    "ゴールデンクロス" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Golden Cross"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゴールデンクロス"
+          }
+        }
+      }
+    },
     "このルールは失敗としてマークされています" : {
       "localizations" : {
         "en" : {
@@ -229,6 +509,12 @@
         }
       }
     },
+    "この取引を削除してもよろしいですか？" : {
+
+    },
+    "この日記を削除してもよろしいですか？" : {
+
+    },
     "スイングトレード" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -242,6 +528,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "スイングトレード"
+          }
+        }
+      }
+    },
+    "スイングトレード、デイトレード" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swing Trading, Day Trading"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スイングトレード、デイトレード"
           }
         }
       }
@@ -280,7 +583,14 @@
       }
     },
     "すべての広告を削除して快適に" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove all ads for a comfortable experience"
+          }
+        }
+      }
     },
     "セクター戦略" : {
       "extractionState" : "stale",
@@ -346,6 +656,12 @@
           }
         }
       }
+    },
+    "タイトル（任意）" : {
+
+    },
+    "タグ" : {
+
     },
     "タグ（任意）" : {
       "localizations" : {
@@ -428,6 +744,7 @@
       }
     },
     "データをリセット" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -444,6 +761,7 @@
       }
     },
     "データ管理" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -493,6 +811,43 @@
         }
       }
     },
+    "デッドクロス" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Death Cross"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デッドクロス"
+          }
+        }
+      }
+    },
+    "どのルールに従ったか記録して振り返り" : {
+
+    },
+    "トレーリングストップ" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trailing Stop"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トレーリングストップ"
+          }
+        }
+      }
+    },
     "バージョン" : {
       "localizations" : {
         "en" : {
@@ -508,6 +863,9 @@
           }
         }
       }
+    },
+    "はい、楽しんでいます！" : {
+
     },
     "はじめる" : {
       "localizations" : {
@@ -574,6 +932,9 @@
         }
       }
     },
+    "ピン留めで強調" : {
+
+    },
     "ファンダメンタルズ" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -591,17 +952,86 @@
         }
       }
     },
-    "プライバシーポリシー" : {
+    "フィードバックありがとう" : {
 
+    },
+    "プライバシーポリシー" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        }
+      }
     },
     "プレミアムで全機能を解放" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock all features with Premium"
+          }
+        }
+      }
+    },
+    "プレミアムプランをご利用中" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You are using Premium Plan"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレミアムプランをご利用中"
+          }
+        }
+      }
     },
     "プレミアムを始める" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Premium"
+          }
+        }
+      }
+    },
+    "プレミアムを購入" : {
+
+    },
+    "プレミアム会員" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium Member"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレミアム会員"
+          }
+        }
+      }
+    },
+    "プレミアム会員なら広告は一切表示されません" : {
 
     },
     "プレミアム版" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium"
+          }
+        }
+      }
     },
     "ペアリング" : {
       "localizations" : {
@@ -634,6 +1064,77 @@
           }
         }
       }
+    },
+    "ポートフォリオ1銘柄10%以内" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Max 10% per stock in portfolio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ポートフォリオ1銘柄10%以内"
+          }
+        }
+      }
+    },
+    "ホーム" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホーム"
+          }
+        }
+      }
+    },
+    "ポジションサイジング" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position Sizing"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ポジションサイジング"
+          }
+        }
+      }
+    },
+    "ポリシー" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Policy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ポリシー"
+          }
+        }
+      }
+    },
+    "まだまだです" : {
+
     },
     "まだメモがありません" : {
       "localizations" : {
@@ -684,7 +1185,14 @@
       }
     },
     "メモ（任意）" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memo (Optional)"
+          }
+        }
+      }
     },
     "メモを入力..." : {
       "localizations" : {
@@ -714,6 +1222,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "メモを追加"
+          }
+        }
+      }
+    },
+    "メンタル" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mental"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メンタル"
           }
         }
       }
@@ -753,7 +1278,14 @@
       }
     },
     "リマインダー" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminder"
+          }
+        }
+      }
     },
     "リンク" : {
       "localizations" : {
@@ -836,6 +1368,9 @@
         }
       }
     },
+    "ルールに紐づけ" : {
+
+    },
     "ルールの詳細を記入..." : {
       "localizations" : {
         "en" : {
@@ -867,6 +1402,9 @@
           }
         }
       }
+    },
+    "ルールを登録" : {
+
     },
     "ルールを編集" : {
       "localizations" : {
@@ -932,6 +1470,23 @@
         }
       }
     },
+    "中期" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medium-term"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中期"
+          }
+        }
+      }
+    },
     "予想損益" : {
       "localizations" : {
         "en" : {
@@ -947,6 +1502,9 @@
           }
         }
       }
+    },
+    "今後もより良いアプリを目指します" : {
+
     },
     "今日の投資について振り返る..." : {
       "localizations" : {
@@ -1044,8 +1602,18 @@
         }
       }
     },
-    "例: 掟" : {
+    "例: 市場急落" : {
 
+    },
+    "例: 掟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Example: Code"
+          }
+        }
+      }
     },
     "例: 損切りを徹底する、高PER銘柄を避ける" : {
       "localizations" : {
@@ -1129,7 +1697,14 @@
       }
     },
     "全機能を解放" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock all features"
+          }
+        }
+      }
     },
     "全部OK" : {
       "localizations" : {
@@ -1164,7 +1739,14 @@
       }
     },
     "分" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Min"
+          }
+        }
+      }
     },
     "別のキーワードで検索してください" : {
       "localizations" : {
@@ -1182,11 +1764,50 @@
         }
       }
     },
+    "利用中" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "利用中"
+          }
+        }
+      }
+    },
     "利用規約" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terms of Use"
+          }
+        }
+      }
+    },
+    "利確" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take Profit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "利確"
+          }
+        }
+      }
     },
     "削除" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1198,6 +1819,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "削除"
+          }
+        }
+      }
+    },
+    "割安株投資" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Value Stock Investment"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "割安株投資"
           }
         }
       }
@@ -1250,6 +1888,9 @@
         }
       }
     },
+    "取引やルールと関連付け" : {
+
+    },
     "取引や日記を記録しましょう" : {
       "localizations" : {
         "en" : {
@@ -1266,6 +1907,9 @@
         }
       }
     },
+    "取引を削除" : {
+
+    },
     "取引を記録" : {
       "localizations" : {
         "en" : {
@@ -1281,6 +1925,9 @@
           }
         }
       }
+    },
+    "取引を記録しよう" : {
+
     },
     "取引を選択" : {
       "localizations" : {
@@ -1445,10 +2092,41 @@
       }
     },
     "土曜日" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saturday"
+          }
+        }
+      }
     },
     "報酬を獲得しました" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reward earned"
+          }
+        }
+      }
+    },
+    "増収増益銘柄" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenue & profit growth stocks"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "増収増益銘柄"
+          }
+        }
+      }
     },
     "売り取引" : {
       "localizations" : {
@@ -1642,6 +2320,12 @@
         }
       }
     },
+    "売買の取引を記録できる" : {
+
+    },
+    "大切なルールはピン留めして通知" : {
+
+    },
     "大型株" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1805,6 +2489,9 @@
         }
       }
     },
+    "市場の動きや感情を記録" : {
+
+    },
     "市況への考え方" : {
       "localizations" : {
         "en" : {
@@ -1838,10 +2525,27 @@
       }
     },
     "広告なし" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Ads"
+          }
+        }
+      }
+    },
+    "広告なしで快適に" : {
 
     },
     "広告の準備ができていませんでした" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ad was not ready"
+          }
+        }
+      }
     },
     "後で設定できます" : {
       "localizations" : {
@@ -1860,7 +2564,14 @@
       }
     },
     "復元する購入が見つかりませんでした" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No purchases to restore found"
+          }
+        }
+      }
     },
     "成長株" : {
       "extractionState" : "stale",
@@ -1911,6 +2622,9 @@
         }
       }
     },
+    "投資の掟を作ろう" : {
+
+    },
     "投資を始めましょう" : {
       "localizations" : {
         "en" : {
@@ -1960,6 +2674,9 @@
         }
       }
     },
+    "振り返りを体系的に整理" : {
+
+    },
     "掟" : {
       "localizations" : {
         "en" : {
@@ -1992,6 +2709,40 @@
         }
       }
     },
+    "損切り" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop Loss"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "損切り"
+          }
+        }
+      }
+    },
+    "損切りライン-10%" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop loss at -10%"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "損切りライン-10%"
+          }
+        }
+      }
+    },
     "損益" : {
       "localizations" : {
         "en" : {
@@ -2020,6 +2771,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "損益金額"
+          }
+        }
+      }
+    },
+    "数週間から数ヶ月保有" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold for weeks to months"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数週間から数ヶ月保有"
           }
         }
       }
@@ -2106,7 +2874,14 @@
       }
     },
     "日" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day"
+          }
+        }
+      }
     },
     "日付" : {
       "localizations" : {
@@ -2125,7 +2900,14 @@
       }
     },
     "日曜日" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunday"
+          }
+        }
+      }
     },
     "日記" : {
       "localizations" : {
@@ -2159,6 +2941,9 @@
         }
       }
     },
+    "日記で振り返り" : {
+
+    },
     "日記の内容を入力..." : {
       "localizations" : {
         "en" : {
@@ -2174,6 +2959,9 @@
           }
         }
       }
+    },
+    "日記を削除" : {
+
     },
     "日記を記録" : {
       "localizations" : {
@@ -2209,22 +2997,80 @@
       }
     },
     "時" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hour"
+          }
+        }
+      }
     },
     "時間" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time"
+          }
+        }
+      }
     },
     "時間・頻度・内容をカスタマイズ" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Customize time, frequency, and content"
+          }
+        }
+      }
     },
     "曜日" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day of week"
+          }
+        }
+      }
     },
     "月曜日" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monday"
+          }
+        }
+      }
+    },
+    "月額サブスクリプション" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monthly Subscription"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月額サブスクリプション"
+          }
+        }
+      }
     },
     "月額プラン" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monthly Plan"
+          }
+        }
+      }
     },
     "有効" : {
       "localizations" : {
@@ -2291,7 +3137,14 @@
       }
     },
     "木曜日" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thursday"
+          }
+        }
+      }
     },
     "未設定" : {
       "extractionState" : "stale",
@@ -2392,7 +3245,14 @@
       }
     },
     "毎月自動更新" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatically renews monthly"
+          }
+        }
+      }
     },
     "気になるルールを選択" : {
       "localizations" : {
@@ -2411,10 +3271,24 @@
       }
     },
     "水曜日" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wednesday"
+          }
+        }
+      }
     },
     "法的情報" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legal Information"
+          }
+        }
+      }
     },
     "準備完了" : {
       "localizations" : {
@@ -2433,7 +3307,14 @@
       }
     },
     "火曜日" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuesday"
+          }
+        }
+      }
     },
     "無効" : {
       "localizations" : {
@@ -2467,6 +3348,9 @@
         }
       }
     },
+    "無料で始める" : {
+
+    },
     "現在価格（任意）" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2480,6 +3364,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "現在価格（任意）"
+          }
+        }
+      }
+    },
+    "短期" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Short-term"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "短期"
           }
         }
       }
@@ -2548,8 +3449,52 @@
         }
       }
     },
-    "自動更新されます。いつでもキャンセル可能です。" : {
+    "考え方" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Philosophy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "考え方"
+          }
+        }
+      }
+    },
+    "自分の投資ルールを記録" : {
 
+    },
+    "自動更新されます。いつでもキャンセル可能です。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatically renews. Cancel anytime."
+          }
+        }
+      }
+    },
+    "自己資本比率50%以上" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Equity ratio ≥ 50%"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自己資本比率50%以上"
+          }
+        }
+      }
     },
     "複数選択可能です" : {
       "localizations" : {
@@ -2668,10 +3613,24 @@
       }
     },
     "読み込みに失敗しました" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to load"
+          }
+        }
+      }
     },
     "読み込みに成功しました" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loaded successfully"
+          }
+        }
+      }
     },
     "買い取引" : {
       "localizations" : {
@@ -2706,7 +3665,14 @@
       }
     },
     "購入を復元" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore Purchase"
+          }
+        }
+      }
     },
     "購入取引" : {
       "localizations" : {
@@ -2823,13 +3789,34 @@
       }
     },
     "通知メッセージ" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notification Message"
+          }
+        }
+      }
     },
     "通知を追加" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Notification"
+          }
+        }
+      }
     },
     "通知設定" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notification Settings"
+          }
+        }
+      }
     },
     "違反ルール" : {
       "localizations" : {
@@ -2846,6 +3833,9 @@
           }
         }
       }
+    },
+    "違反ルール（任意）" : {
+
     },
     "違反ルールを追加" : {
       "localizations" : {
@@ -2879,6 +3869,9 @@
         }
       }
     },
+    "適用ルール" : {
+
+    },
     "適用ルール（任意）" : {
       "localizations" : {
         "en" : {
@@ -2895,11 +3888,59 @@
         }
       }
     },
+    "配当利回り4%以上" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividend yield ≥ 4%"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配当利回り4%以上"
+          }
+        }
+      }
+    },
+    "配当重視の投資" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividend-focused Investment"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配当重視の投資"
+          }
+        }
+      }
+    },
     "重要ルール" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Important Rule"
+          }
+        }
+      }
     },
     "金曜日" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Friday"
+          }
+        }
+      }
     },
     "銘柄" : {
       "localizations" : {
@@ -2966,6 +4007,23 @@
         }
       }
     },
+    "長期" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Long-term"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長期"
+          }
+        }
+      }
+    },
     "長期投資" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2982,6 +4040,26 @@
           }
         }
       }
+    },
+    "長期投資、バイ&ホールド" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Long-term Investment, Buy & Hold"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長期投資、バイ&ホールド"
+          }
+        }
+      }
+    },
+    "閉じる" : {
+
     },
     "関連する取引" : {
       "localizations" : {
@@ -3000,7 +4078,508 @@
       }
     },
     "頻度" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequency"
+          }
+        }
+      }
+    },
+    "高成長企業への投資" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High-growth Company Investment"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高成長企業への投資"
+          }
+        }
+      }
+    },
+    "高配当" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High Dividend"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高配当"
+          }
+        }
+      }
+    },
+    "損益額" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profit/Loss Amount"
+          }
+        }
+      }
+    },
+    "+10000 または -5000" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+10000 or -5000"
+          }
+        }
+      }
+    },
+    "今日の掟を確認しましょう" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let's review today's rules"
+          }
+        }
+      }
+    },
+    "今月の方針を確認しましょう" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let's review this month's strategy"
+          }
+        }
+      }
+    },
+    "市況認識を更新しましょう" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let's update market situation"
+          }
+        }
+      }
+    },
+    "失敗から学びましょう" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let's learn from failures"
+          }
+        }
+      }
+    },
+    "今日の取引を記録しましょう" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let's record today's trades"
+          }
+        }
+      }
+    },
+    "今日の振り返りを記録しましょう" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let's record today's reflection"
+          }
+        }
+      }
+    },
+    "掟確認" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rule Review"
+          }
+        }
+      }
+    },
+    "失敗ルールの振り返り" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed Rule Review"
+          }
+        }
+      }
+    },
+    "取引記録の促し" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trade Record Reminder"
+          }
+        }
+      }
+    },
+    "日記記録の促し" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diary Reminder"
+          }
+        }
+      }
+    },
+    "平日のみ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekdays Only"
+          }
+        }
+      }
+    },
+    "閉じる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
+    },
+    "あなたの意見が私たちの励みになります" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your feedback encourages us"
+          }
+        }
+      }
+    },
+    "この取引を削除してもよろしいですか？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Are you sure you want to delete this trade?"
+          }
+        }
+      }
+    },
+    "この日記を削除してもよろしいですか？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Are you sure you want to delete this diary entry?"
+          }
+        }
+      }
+    },
+    "どのルールに従ったか記録して振り返り" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record which rules you followed and reflect"
+          }
+        }
+      }
+    },
+    "はい、楽しんでいます！" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes, I'm enjoying it!"
+          }
+        }
+      }
+    },
+    "まだまだです" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not quite yet"
+          }
+        }
+      }
+    },
+    "アプリを楽しんでいますか？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Are you enjoying the app?"
+          }
+        }
+      }
+    },
+    "タイトル（任意）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title (Optional)"
+          }
+        }
+      }
+    },
+    "タグ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tags"
+          }
+        }
+      }
+    },
+    "ピン留めで強調" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin to highlight"
+          }
+        }
+      }
+    },
+    "フィードバックありがとう" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thank you for your feedback"
+          }
+        }
+      }
+    },
+    "プレミアムを購入" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchase Premium"
+          }
+        }
+      }
+    },
+    "プレミアム会員なら広告は一切表示されません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium members see no ads"
+          }
+        }
+      }
+    },
+    "ルールに紐づけ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link to Rule"
+          }
+        }
+      }
+    },
+    "ルールを登録" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Register Rule"
+          }
+        }
+      }
+    },
+    "今後もより良いアプリを目指します" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We will continue to improve the app"
+          }
+        }
+      }
+    },
+    "例: 市場急落" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g., Market crash"
+          }
+        }
+      }
+    },
+    "取引やルールと関連付け" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link to trades and rules"
+          }
+        }
+      }
+    },
+    "取引を削除" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Trade"
+          }
+        }
+      }
+    },
+    "取引を記録しよう" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let's record trades"
+          }
+        }
+      }
+    },
+    "売買の取引を記録できる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record buy and sell trades"
+          }
+        }
+      }
+    },
+    "大切なルールはピン留めして通知" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin important rules for notifications"
+          }
+        }
+      }
+    },
+    "市場の動きや感情を記録" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record market movements and emotions"
+          }
+        }
+      }
+    },
+    "広告なしで快適に" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comfortable without ads"
+          }
+        }
+      }
+    },
+    "投資の掟を作ろう" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let's create investment rules"
+          }
+        }
+      }
+    },
+    "振り返りを体系的に整理" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organize reflections systematically"
+          }
+        }
+      }
+    },
+    "日記で振り返り" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reflect with diary"
+          }
+        }
+      }
+    },
+    "日記を削除" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Diary"
+          }
+        }
+      }
+    },
+    "無料で始める" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start for Free"
+          }
+        }
+      }
+    },
+    "自分の投資ルールを記録" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record your investment rules"
+          }
+        }
+      }
+    },
+    "違反ルール（任意）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Violated Rules (Optional)"
+          }
+        }
+      }
+    },
+    "適用ルール" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applied Rules"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

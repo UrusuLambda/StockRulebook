@@ -238,8 +238,16 @@ struct HomeView: View {
 
     private func currentDateString() -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ja_JP")
-        formatter.dateFormat = "M月d日（EEEE）"
+        formatter.locale = Locale.current
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
+
+        // If Japanese, use custom format
+        if Locale.current.language.languageCode?.identifier == "ja" {
+            formatter.dateFormat = "M月d日（EEEE）"
+        } else {
+            formatter.dateFormat = "EEEE, MMM d"
+        }
         return formatter.string(from: Date())
     }
 }

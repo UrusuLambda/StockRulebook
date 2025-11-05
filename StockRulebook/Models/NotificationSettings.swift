@@ -15,20 +15,24 @@ enum NotificationType: String, CaseIterable {
     case tradeReminder = "取引記録の促し"
     case diaryReminder = "日記記録の促し"
 
+    var localizedName: String {
+        return NSLocalizedString(self.rawValue, comment: "")
+    }
+
     var defaultMessage: String {
         switch self {
         case .dailyRules:
-            return "今日の掟を確認しましょう"
+            return NSLocalizedString("今日の掟を確認しましょう", comment: "")
         case .monthlyFocus:
-            return "今月の方針を確認しましょう"
+            return NSLocalizedString("今月の方針を確認しましょう", comment: "")
         case .marketSituation:
-            return "市況認識を更新しましょう"
+            return NSLocalizedString("市況認識を更新しましょう", comment: "")
         case .failedRules:
-            return "失敗から学びましょう"
+            return NSLocalizedString("失敗から学びましょう", comment: "")
         case .tradeReminder:
-            return "今日の取引を記録しましょう"
+            return NSLocalizedString("今日の取引を記録しましょう", comment: "")
         case .diaryReminder:
-            return "今日の振り返りを記録しましょう"
+            return NSLocalizedString("今日の振り返りを記録しましょう", comment: "")
         }
     }
 
@@ -57,7 +61,7 @@ enum NotificationFrequency: String, CaseIterable {
     case monthly = "毎月"
 
     var localizedName: String {
-        return self.rawValue
+        return NSLocalizedString(self.rawValue, comment: "")
     }
 }
 

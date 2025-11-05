@@ -10,6 +10,7 @@ import UserNotifications
 
 struct SettingsView: View {
     @StateObject private var userSettingsRepository = UserSettingsRepository()
+    @StateObject private var revenueCatManager = RevenueCatManager.shared
     @State private var showPremiumPurchase = false
     @State private var showNotificationSettings = false
 
@@ -25,7 +26,10 @@ struct SettingsView: View {
                             Circle()
                                 .fill(
                                     LinearGradient(
-                                        colors: [
+                                        colors: revenueCatManager.isPremium ? [
+                                            Color.green.opacity(0.8),
+                                            Color.green
+                                        ] : [
                                             Color(red: 0.1, green: 0.1, blue: 0.1),
                                             Color(red: 0.2, green: 0.2, blue: 0.2)
                                         ],
@@ -35,18 +39,32 @@ struct SettingsView: View {
                                 )
                                 .frame(width: 56, height: 56)
 
-                            Image(systemName: "crown.fill")
+                            Image(systemName: revenueCatManager.isPremium ? "checkmark.seal.fill" : "crown.fill")
                                 .font(.system(size: 24, weight: .medium))
                                 .foregroundColor(.white)
                         }
 
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(NSLocalizedString("プレミアム版", comment: ""))
-                                .font(.system(size: 18, weight: .bold))
-                                .foregroundColor(.black)
-                                .tracking(0.5)
+                            HStack(spacing: 8) {
+                                Text(NSLocalizedString("プレミアム版", comment: ""))
+                                    .font(.system(size: 18, weight: .bold))
+                                    .foregroundColor(.black)
+                                    .tracking(0.5)
 
-                            Text(NSLocalizedString("全機能を解放", comment: ""))
+                                if revenueCatManager.isPremium {
+                                    Text(NSLocalizedString("利用中", comment: ""))
+                                        .font(.system(size: 12, weight: .bold))
+                                        .foregroundColor(.white)
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 4)
+                                        .background(Color.green)
+                                        .cornerRadius(6)
+                                }
+                            }
+
+                            Text(revenueCatManager.isPremium ?
+                                 NSLocalizedString("月額サブスクリプション", comment: "") :
+                                 NSLocalizedString("全機能を解放", comment: ""))
                                 .font(.system(size: 14, weight: .regular))
                                 .foregroundColor(.gray.opacity(0.6))
                         }
@@ -60,7 +78,10 @@ struct SettingsView: View {
                     .padding(20)
                     .background(
                         LinearGradient(
-                            colors: [
+                            colors: revenueCatManager.isPremium ? [
+                                Color.green.opacity(0.05),
+                                Color.green.opacity(0.08)
+                            ] : [
                                 Color(red: 0.95, green: 0.95, blue: 0.95),
                                 Color(red: 0.98, green: 0.98, blue: 0.98)
                             ],
@@ -71,7 +92,10 @@ struct SettingsView: View {
                     .cornerRadius(16)
                     .overlay(
                         RoundedRectangle(cornerRadius: 16)
-                            .stroke(Color.black.opacity(0.08), lineWidth: 1)
+                            .stroke(revenueCatManager.isPremium ?
+                                   Color.green.opacity(0.3) :
+                                   Color.black.opacity(0.08),
+                                   lineWidth: 1)
                     )
                     .shadow(color: Color.black.opacity(0.04), radius: 8, x: 0, y: 4)
                 }
@@ -175,31 +199,6 @@ struct SettingsView: View {
                     }
                     .background(Color.gray.opacity(0.04))
                     .cornerRadius(10)
-                }
-
-                VStack(alignment: .leading, spacing: 16) {
-                    Text(NSLocalizedString("データ管理", comment: ""))
-                        .font(.system(size: 15, weight: .medium))
-                        .foregroundColor(.gray.opacity(0.7))
-
-                    Button(action: {
-                        // データリセット処理
-                    }) {
-                        HStack {
-                            Text(NSLocalizedString("データをリセット", comment: ""))
-                                .font(.system(size: 16))
-                                .foregroundColor(.red)
-
-                            Spacer()
-
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 14))
-                                .foregroundColor(.gray.opacity(0.3))
-                        }
-                        .padding()
-                        .background(Color.gray.opacity(0.04))
-                        .cornerRadius(10)
-                    }
                 }
 
                 Spacer()

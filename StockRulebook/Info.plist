@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>あなたに最適な広告を表示するために、アプリの利用状況を追跡させていただきます。</string>
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-5308314393131886~8686780048</string>
 	<key>SKAdNetworkItems</key>

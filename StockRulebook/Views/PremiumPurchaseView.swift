@@ -114,13 +114,46 @@ struct PremiumPurchaseView: View {
                                         )
                                     )
 
-                                Text(NSLocalizedString("プレミアムで全機能を解放", comment: ""))
+                                Text(revenueCatManager.isPremium ?
+                                     NSLocalizedString("プレミアムプランをご利用中", comment: "") :
+                                     NSLocalizedString("プレミアムで全機能を解放", comment: ""))
                                     .font(.system(size: 15, weight: .regular))
                                     .foregroundColor(.white.opacity(0.6))
                                     .tracking(0.5)
                             }
                         }
                         .padding(.top, 40)
+
+                        // Premium Status Badge (if subscribed)
+                        if revenueCatManager.isPremium {
+                            HStack(spacing: 12) {
+                                Image(systemName: "checkmark.seal.fill")
+                                    .font(.system(size: 20))
+                                    .foregroundColor(.green)
+
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(NSLocalizedString("プレミアム会員", comment: ""))
+                                        .font(.system(size: 16, weight: .bold))
+                                        .foregroundColor(.white)
+
+                                    Text(NSLocalizedString("月額サブスクリプション", comment: ""))
+                                        .font(.system(size: 13, weight: .regular))
+                                        .foregroundColor(.white.opacity(0.6))
+                                }
+
+                                Spacer()
+                            }
+                            .padding(20)
+                            .background(
+                                RoundedRectangle(cornerRadius: 16)
+                                    .fill(Color.green.opacity(0.15))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 16)
+                                            .stroke(Color.green.opacity(0.3), lineWidth: 1)
+                                    )
+                            )
+                            .padding(.horizontal, 24)
+                        }
 
                         // Features
                         VStack(spacing: 16) {
@@ -142,12 +175,22 @@ struct PremiumPurchaseView: View {
 
                             // Subscribe Button
                             Button(action: {
-                                purchasePackage(package)
+                                if !revenueCatManager.isPremium {
+                                    purchasePackage(package)
+                                }
                             }) {
                                 VStack(spacing: 8) {
                                     if isPurchasing {
                                         ProgressView()
                                             .tint(.black)
+                                    } else if revenueCatManager.isPremium {
+                                        HStack(spacing: 8) {
+                                            Image(systemName: "checkmark.circle.fill")
+                                                .font(.system(size: 18))
+                                            Text(NSLocalizedString("利用中", comment: ""))
+                                                .font(.system(size: 18, weight: .bold))
+                                                .tracking(0.5)
+                                        }
                                     } else {
                                         Text(NSLocalizedString("プレミアムを始める", comment: ""))
                                             .font(.system(size: 18, weight: .bold))
@@ -174,7 +217,7 @@ struct PremiumPurchaseView: View {
                                 .cornerRadius(16)
                                 .shadow(color: Color.white.opacity(0.2), radius: 20, x: 0, y: 10)
                             }
-                            .disabled(isPurchasing)
+                            .disabled(isPurchasing || revenueCatManager.isPremium)
                             .padding(.horizontal, 24)
                             .padding(.top, 16)
 

@@ -24,6 +24,18 @@
           }
         }
       }
+    },
+    "NSUserTrackingUsageDescription" : {
+      "comment" : "Privacy - Tracking Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "あなたに最適な広告を表示するために、アプリの利用状況を追跡させていただきます。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

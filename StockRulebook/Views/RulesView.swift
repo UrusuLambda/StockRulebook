@@ -10,6 +10,7 @@ import SwiftUI
 struct RulesView: View {
     @StateObject private var ruleRepository = RulePolicyRepository()
     @StateObject private var tradeRepository = TradeRepository()
+    @StateObject private var revenueCatManager = RevenueCatManager.shared
     @State private var selectedTab = 0
     @State private var activeRules: [RulePolicy] = []
     @State private var failedRules: [RulePolicy] = []
@@ -17,6 +18,8 @@ struct RulesView: View {
     @State private var showAddRule = false
     @State private var searchText = ""
     @State private var selectedCategory = "全て"
+    @State private var showAppReviewPrompt = false
+    @State private var previousRuleCount = 0
 
     let categories = ["全て", "テクニカル分析", "ファンダメンタルズ", "リスク管理", "エントリー", "利確", "損切り", "ポジションサイジング", "成長株", "バリュー株", "株主優待・配当", "アノマリー", "イベントドリブン", "セクター戦略", "モメンタム", "逆張り", "スイングトレード", "長期投資", "小型株", "大型株", "テーマ株", "メンタル", "投資手法", "その他"]
 
@@ -85,12 +88,14 @@ struct RulesView: View {
                 .padding(.top, 60)
                 .padding(.bottom, 16)
 
-                VStack{
+                if !revenueCatManager.isPremium {
                     VStack{
-                        AdMobBannerView()
-                    }.frame(height:50)
-                    Spacer()
-                }.frame(height:80)
+                        VStack{
+                            AdMobBannerView()
+                        }.frame(height:50)
+                        Spacer()
+                    }.frame(height:80)
+                }
 
                 // Content
                 if !searchText.isEmpty {
@@ -220,6 +225,7 @@ struct RulesView: View {
         }
         .onAppear {
             refreshRules()
+            previousRuleCount = ruleRepository.fetchAllRules().count
         }
         .fullScreenCover(item: $selectedRule) { rule in
             RuleDetailView(rule: rule)
@@ -230,14 +236,46 @@ struct RulesView: View {
         .fullScreenCover(isPresented: $showAddRule) {
             PresetRuleSelectorView()
                 .onDisappear {
+                    let newRuleCount = ruleRepository.fetchAllRules().count
                     refreshRules()
+
+                    // 最初のルール追加後、満足度確認ダイアログを表示
+                    if shouldShowAppReviewPrompt(previousCount: previousRuleCount, newCount: newRuleCount) {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                            showAppReviewPrompt = true
+                            UserDefaults.standard.set(true, forKey: "hasShownAppReviewPrompt")
+                        }
+                    }
+                    previousRuleCount = newRuleCount
                 }
         }
+        .overlay(
+            Group {
+                if showAppReviewPrompt {
+                    AppReviewPromptView(isPresented: $showAppReviewPrompt)
+                }
+            }
+        )
     }
 
     private func refreshRules() {
         activeRules = ruleRepository.fetchActiveRules()
         failedRules = ruleRepository.fetchFailedRules()
+    }
+
+    private func shouldShowAppReviewPrompt(previousCount: Int, newCount: Int) -> Bool {
+        // チュートリアルが完了している
+        guard UserDefaults.standard.bool(forKey: "hasCompletedTutorial") else {
+            return false
+        }
+
+        // まだ満足度確認ダイアログを表示していない
+        guard !UserDefaults.standard.bool(forKey: "hasShownAppReviewPrompt") else {
+            return false
+        }
+
+        // ルールが追加された（最初のルール）
+        return previousCount == 0 && newCount > 0
     }
 
     private func performSearch(query: String) -> [RulePolicy] {

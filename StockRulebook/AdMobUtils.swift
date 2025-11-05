@@ -14,6 +14,17 @@ func isDebugMode() -> Bool {
     #endif
 }
 
+// Helper function for interstitial ad display logic (every 3rd time)
+func shouldShowInterstitialAd() -> Bool {
+    let key = "interstitialAdCounter"
+    var counter = UserDefaults.standard.integer(forKey: key)
+    counter += 1
+    UserDefaults.standard.set(counter, forKey: key)
+
+    // Show on 1st time, then every 3rd time (3, 6, 9, 12...)
+    return counter == 1 || (counter > 1 && counter % 3 == 0)
+}
+
 class Reward: NSObject, FullScreenContentDelegate, ObservableObject {
     @Published var rewardLoaded: Bool = false
     var rewardedAd: RewardedAd?

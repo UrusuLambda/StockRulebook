@@ -29,7 +29,7 @@ class TradeRepository: ObservableObject {
 
     func fetchTradesForRule(_ rule: RulePolicy) -> [Trade] {
         let request: NSFetchRequest<Trade> = Trade.fetchRequest()
-        request.predicate = NSPredicate(format: "ANY appliedRules == %@", rule)
+        request.predicate = NSPredicate(format: "ANY appliedRules == %@ OR ANY violatedRules == %@", rule, rule)
         request.sortDescriptors = [NSSortDescriptor(keyPath: \Trade.tradeDate, ascending: false)]
 
         do {
@@ -105,22 +105,35 @@ class TradeRepository: ObservableObject {
     // Analysis methods for a specific rule
     func calculateProfitForRule(_ rule: RulePolicy) -> Decimal {
         let trades = fetchTradesForRule(rule)
+        let violatedTrades = Set(rule.violatedTradesArray)
         var total: Decimal = 0
 
         for trade in trades {
-            if trade.tradeType == "売却" {
-                total += (trade.amount as Decimal? ?? 0)
+            var profit: Decimal = 0
+
+            if trade.tradeType == "損益" {
+                // 損益タイプ：saleAmountに損益が記録されている
+                profit = (trade.saleAmount as Decimal? ?? 0)
+            } else if trade.tradeType == "売却" {
+                profit = (trade.amount as Decimal? ?? 0)
             } else if trade.tradeType == "購入" {
                 // Check if purchase has sale info
                 if trade.saleDate != nil, let saleAmount = trade.saleAmount as Decimal?, saleAmount > 0 {
                     // Calculate profit from integrated sale info
                     let buyAmount = trade.amount as Decimal? ?? 0
-                    total += (saleAmount - buyAmount)
+                    profit = (saleAmount - buyAmount)
                 } else {
                     // No sale info, subtract purchase amount
-                    total -= (trade.amount as Decimal? ?? 0)
+                    profit = -(trade.amount as Decimal? ?? 0)
                 }
             }
+
+            // 違反ルールの場合、損益を反転
+            if violatedTrades.contains(trade) {
+                profit = -profit
+            }
+
+            total += profit
         }
 
         return total
