@@ -68,7 +68,7 @@ class RulePolicyRepository: ObservableObject {
         }
     }
 
-    func createRule(title: String, description: String, category: String, ruleType: String = "ルール", isPreset: Bool = false) -> RulePolicy {
+    func createRule(title: String, description: String, category: String, ruleType: String = NSLocalizedString("ルール", comment: "Default rule type"), isPreset: Bool = false) -> RulePolicy {
         let rule = RulePolicy(context: viewContext)
         rule.id = UUID()
         rule.title = title

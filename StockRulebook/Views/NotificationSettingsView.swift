@@ -92,7 +92,7 @@ struct NotificationScheduleRow: View {
 
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 8) {
-                            Text(schedule.type)
+                            Text(schedule.notificationType?.localizedName ?? schedule.type)
                                 .font(.system(size: 16, weight: .semibold))
                                 .foregroundColor(.black)
 
@@ -121,7 +121,7 @@ struct NotificationScheduleRow: View {
                             Text("•")
                                 .foregroundColor(.gray.opacity(0.5))
 
-                            Text(schedule.frequency)
+                            Text(schedule.notificationFrequency?.localizedName ?? schedule.frequency)
                                 .font(.system(size: 14))
                                 .foregroundColor(.gray)
                         }
@@ -208,7 +208,7 @@ struct NotificationScheduleEditView: View {
                     if selectedFrequency == .monthly {
                         Picker(NSLocalizedString("日", comment: ""), selection: $selectedDayOfMonth) {
                             ForEach(1...31, id: \.self) { day in
-                                Text("\(day)日").tag(day)
+                                Text(NSLocalizedString("\\(day)日", comment: "").replacingOccurrences(of: "\\(day)", with: "\(day)")).tag(day)
                             }
                         }
                     }
@@ -283,7 +283,7 @@ struct AddNotificationView: View {
                             }
 
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(type.rawValue)
+                                Text(type.localizedName)
                                     .font(.system(size: 16, weight: .semibold))
                                     .foregroundColor(.black)
 

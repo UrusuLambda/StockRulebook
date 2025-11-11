@@ -17,11 +17,15 @@ struct RulesView: View {
     @State private var selectedRule: RulePolicy?
     @State private var showAddRule = false
     @State private var searchText = ""
-    @State private var selectedCategory = "全て"
+    @State private var selectedCategory = NSLocalizedString("全て", comment: "")
     @State private var showAppReviewPrompt = false
     @State private var previousRuleCount = 0
 
-    let categories = ["全て", "テクニカル分析", "ファンダメンタルズ", "リスク管理", "エントリー", "利確", "損切り", "ポジションサイジング", "成長株", "バリュー株", "株主優待・配当", "アノマリー", "イベントドリブン", "セクター戦略", "モメンタム", "逆張り", "スイングトレード", "長期投資", "小型株", "大型株", "テーマ株", "メンタル", "投資手法", "その他"]
+    var categories: [String] {
+        var cats = [NSLocalizedString("全て", comment: "")]
+        cats.append(contentsOf: Set(PresetPolicies.policies.map { $0.category }).sorted())
+        return cats
+    }
 
     var body: some View {
         ZStack {
@@ -287,7 +291,7 @@ struct RulesView: View {
     }
 
     private func filterRulesByCategory(_ rules: [RulePolicy]) -> [RulePolicy] {
-        if selectedCategory == "全て" {
+        if selectedCategory == NSLocalizedString("全て", comment: "") {
             return rules
         } else {
             return rules.filter { $0.category == selectedCategory }
@@ -307,7 +311,7 @@ struct StylishRulePolicyCard: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text(rule.category ?? NSLocalizedString("その他", comment: ""))
+                    Text(NSLocalizedString(rule.category ?? "その他", comment: ""))
                         .font(.system(size: 12, weight: .medium))
                         .tracking(0.3)
                         .foregroundColor(.blue.opacity(0.7))
@@ -371,7 +375,7 @@ struct FailedStylishRuleCard: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text(rule.category ?? NSLocalizedString("その他", comment: ""))
+                    Text(NSLocalizedString(rule.category ?? "その他", comment: ""))
                         .font(.system(size: 12, weight: .medium))
                         .tracking(0.3)
                         .foregroundColor(.red.opacity(0.7))

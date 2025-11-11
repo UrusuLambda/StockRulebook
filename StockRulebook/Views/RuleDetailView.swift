@@ -69,7 +69,7 @@ struct RuleDetailView: View {
 
                     VStack(alignment: .leading, spacing: 12) {
                         HStack {
-                            Text(rule.category ?? "その他")
+                            Text(rule.category ?? NSLocalizedString("その他", comment: "Default category"))
                                 .font(.system(size: 13, weight: .medium))
                                 .tracking(0.3)
                                 .foregroundColor(.blue.opacity(0.8))
@@ -81,7 +81,7 @@ struct RuleDetailView: View {
                             Button(action: {
                                 showRuleTypeSheet = true
                             }) {
-                                Text(rule.ruleType ?? "ルール")
+                                Text(rule.ruleType ?? NSLocalizedString("ルール", comment: "Default rule type"))
                                     .font(.system(size: 13, weight: .medium))
                                     .tracking(0.3)
                                     .foregroundColor(.gray.opacity(0.8))
@@ -215,14 +215,14 @@ struct RuleDetailView: View {
                                     VStack(spacing: 8) {
                                         StatCard(
                                             label: NSLocalizedString("買い取引", comment: ""),
-                                            value: "\(counts.buys)件",
+                                            value: String(format: NSLocalizedString("%d件", comment: "Count format"), counts.buys),
                                             icon: "cart.fill",
                                             color: .orange
                                         )
 
                                         StatCard(
                                             label: NSLocalizedString("売り取引", comment: ""),
-                                            value: "\(counts.sells)件",
+                                            value: String(format: NSLocalizedString("%d件", comment: "Count format"), counts.sells),
                                             icon: "banknote.fill",
                                             color: .teal
                                         )
@@ -459,7 +459,7 @@ struct TradeCard: View {
     var body: some View {
         HStack(spacing: 0) {
             Rectangle()
-                .fill(trade.tradeType == "購入" ? Color.blue.opacity(0.7) : Color.red.opacity(0.7))
+                .fill(trade.tradeType == TradeType.buy.rawValue ? Color.blue.opacity(0.7) : Color.red.opacity(0.7))
                 .frame(width: 4)
 
             HStack {
@@ -478,10 +478,10 @@ struct TradeCard: View {
                 Spacer()
 
                 VStack(alignment: .trailing, spacing: 6) {
-                    Text(trade.tradeType ?? "")
+                    Text(NSLocalizedString(trade.tradeType ?? "", comment: "Trade type"))
                         .font(.system(size: 13, weight: .medium))
                         .tracking(0.3)
-                        .foregroundColor(trade.tradeType == "購入" ? .blue.opacity(0.8) : .red.opacity(0.8))
+                        .foregroundColor(trade.tradeType == TradeType.buy.rawValue ? .blue.opacity(0.8) : .red.opacity(0.8))
 
                     if let amount = trade.amount as Decimal? {
                         Text("¥\(formatNumber(amount))")
@@ -653,7 +653,11 @@ struct RuleTypeSelector: View {
     @ObservedObject var rule: RulePolicy
     @ObservedObject var ruleRepository: RulePolicyRepository
 
-    let ruleTypes = ["ポリシー", "ルール", "考え方"]
+    let ruleTypes = [
+        NSLocalizedString("ポリシー", comment: "Rule type: Policy"),
+        NSLocalizedString("ルール", comment: "Rule type: Rule"),
+        NSLocalizedString("考え方", comment: "Rule type: Mindset")
+    ]
 
     var body: some View {
         VStack(spacing: 0) {

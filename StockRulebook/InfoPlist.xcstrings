@@ -29,6 +29,12 @@
       "comment" : "Privacy - Tracking Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ads will be optimized for you."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "new",

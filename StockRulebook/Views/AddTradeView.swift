@@ -17,7 +17,7 @@ struct AddTradeView: View {
 
     @State private var stockName = ""
     @State private var stockCode = ""
-    @State private var tradeType = "損益"
+    @State private var tradeType = TradeType.profitLoss.rawValue
     @State private var quantity = ""
     @State private var price = ""
     @State private var calculatedAmount: Decimal = 0
@@ -30,18 +30,59 @@ struct AddTradeView: View {
     @State private var showViolationSelector = false
     @State private var showTagInput = false
     @State private var newTag = ""
-    @State private var inputMode = "差分入力"
+    @State private var inputMode = InputMode.differential.rawValue
     @State private var directAmount = ""
     @State private var purchaseAmount = ""
     @State private var saleAmount = ""
     @State private var isShortSale = false
     @State private var allRulesForChecklist: [RulePolicy] = []
     @State private var checkedRules: Set<UUID> = []
-    @State private var selectedCategory = "全て"
+    @State private var selectedCategory = CategoryFilter.all.rawValue
 
-    let tradeTypes = ["損益", "購入", "売却"]
-    let inputModes = ["詳細入力", "差分入力"]
-    let categories = ["全て", "エントリー", "利確", "損切り", "ポジションサイジング", "メンタル", "その他"]
+    // Input mode constants
+    struct InputMode {
+        let rawValue: String
+
+        var localizedName: String {
+            NSLocalizedString(rawValue, comment: "Input mode: \(rawValue)")
+        }
+
+        static let detailed = InputMode(rawValue: "詳細入力")
+        static let differential = InputMode(rawValue: "差分入力")
+
+        static let allModes = [detailed, differential]
+    }
+
+    // Category filter constants
+    struct CategoryFilter {
+        let rawValue: String
+
+        var localizedName: String {
+            NSLocalizedString(rawValue, comment: "Category filter: \(rawValue)")
+        }
+
+        static let all = CategoryFilter(rawValue: "全て")
+        static let entry = CategoryFilter(rawValue: "エントリー")
+        static let profitTaking = CategoryFilter(rawValue: "利確")
+        static let stopLoss = CategoryFilter(rawValue: "損切り")
+        static let positionSizing = CategoryFilter(rawValue: "ポジションサイジング")
+        static let mental = CategoryFilter(rawValue: "メンタル")
+        static let other = CategoryFilter(rawValue: "その他")
+
+        static let allCategories = [all, entry, profitTaking, stopLoss, positionSizing, mental, other]
+    }
+
+    var tradeTypes: [String] {
+        TradeType.allTypes.map { $0.rawValue }
+    }
+
+    var inputModes: [String] {
+        InputMode.allModes.map { $0.rawValue }
+    }
+
+    var categories: [String] {
+        CategoryFilter.allCategories.map { $0.rawValue }
+    }
 
     var body: some View {
         ZStack {
@@ -111,7 +152,7 @@ struct AddTradeView: View {
                                         Button(action: {
                                             tradeType = type
                                         }) {
-                                            Text(type)
+                                            Text(NSLocalizedString(type, comment: "Trade type: \(type)"))
                                                 .font(.system(size: 14, weight: .medium))
                                                 .foregroundColor(tradeType == type ? .white : .gray.opacity(0.7))
                                                 .tracking(0.3)
@@ -136,7 +177,7 @@ struct AddTradeView: View {
                                 }
                             }
 
-                            if tradeType == "損益" {
+                            if tradeType == TradeType.profitLoss.rawValue {
                                 VStack(alignment: .leading, spacing: 16) {
                                     HStack {
                                         Text(NSLocalizedString("空売り", comment: ""))
@@ -164,7 +205,7 @@ struct AddTradeView: View {
                                                 Button(action: {
                                                     inputMode = mode
                                                 }) {
-                                                    Text(mode)
+                                                    Text(NSLocalizedString(mode, comment: "Input mode: \(mode)"))
                                                         .font(.system(size: 15, weight: .medium))
                                                         .foregroundColor(inputMode == mode ? .white : .gray.opacity(0.7))
                                                         .tracking(0.3)
@@ -192,7 +233,7 @@ struct AddTradeView: View {
                             }
 
                             // 損益 + 詳細入力の場合：購入金額と売却金額
-                            if tradeType == "損益" && inputMode == "詳細入力" {
+                            if tradeType == TradeType.profitLoss.rawValue && inputMode == InputMode.detailed.rawValue {
                                 HStack(spacing: 12) {
                                     StylishTextField(
                                         label: NSLocalizedString("購入金額", comment: ""),
@@ -246,7 +287,7 @@ struct AddTradeView: View {
                             }
 
                             // 損益 + 差分入力の場合：合計金額のみ
-                            if tradeType == "損益" && inputMode == "差分入力" {
+                            if tradeType == TradeType.profitLoss.rawValue && inputMode == InputMode.differential.rawValue {
                                 StylishTextField(
                                     label: NSLocalizedString("損益金額", comment: ""),
                                     text: $directAmount,
@@ -256,7 +297,7 @@ struct AddTradeView: View {
                             }
 
                             // 購入・売却の場合：数量と単価
-                            if tradeType == "購入" || tradeType == "売却" {
+                            if tradeType == TradeType.buy.rawValue || tradeType == TradeType.sell.rawValue {
                                 HStack(spacing: 12) {
                                     StylishTextField(
                                         label: NSLocalizedString("数量", comment: ""),
@@ -371,7 +412,7 @@ struct AddTradeView: View {
                             }
 
                             // Rule Checklist for Purchase
-                            if tradeType == "購入" {
+                            if tradeType == TradeType.buy.rawValue {
                                 VStack(alignment: .leading, spacing: 12) {
                                     HStack {
                                         Text(NSLocalizedString("ルールチェック", comment: ""))
@@ -395,7 +436,7 @@ struct AddTradeView: View {
                                                 Button(action: {
                                                     selectedCategory = category
                                                 }) {
-                                                    Text(category)
+                                                    Text(NSLocalizedString(category, comment: "Category filter: \(category)"))
                                                         .font(.system(size: 13, weight: .medium))
                                                         .foregroundColor(selectedCategory == category ? .white : .gray.opacity(0.7))
                                                         .padding(.horizontal, 12)
@@ -428,7 +469,7 @@ struct AddTradeView: View {
                                                             .tracking(0.3)
 
                                                         if let category = rule.category {
-                                                            Text(category)
+                                                            Text(NSLocalizedString(category, comment: ""))
                                                                 .font(.system(size: 11, weight: .medium))
                                                                 .foregroundColor(.gray.opacity(0.6))
                                                         }
@@ -502,7 +543,7 @@ struct AddTradeView: View {
                                         }
                                     }
                                 }
-                            } else if tradeType == "購入" {
+                            } else if tradeType == TradeType.buy.rawValue {
                                 Button(action: { showViolationSelector = true }) {
                                     HStack {
                                         Image(systemName: "plus.circle")
@@ -591,7 +632,7 @@ struct AddTradeView: View {
     }
 
     private var filteredRules: [RulePolicy] {
-        if selectedCategory == "全て" {
+        if selectedCategory == CategoryFilter.all.rawValue {
             return allRulesForChecklist.filter { $0.isActive }
         } else {
             return allRulesForChecklist.filter { $0.isActive && $0.category == selectedCategory }
@@ -599,8 +640,8 @@ struct AddTradeView: View {
     }
 
     private var canSave: Bool {
-        if tradeType == "損益" {
-            if inputMode == "詳細入力" {
+        if tradeType == TradeType.profitLoss.rawValue {
+            if inputMode == InputMode.detailed.rawValue {
                 return !stockName.isEmpty && !purchaseAmount.isEmpty && !saleAmount.isEmpty
             } else {
                 return !stockName.isEmpty && !directAmount.isEmpty
@@ -651,8 +692,8 @@ struct AddTradeView: View {
     private func saveTrade() {
         var trade: Trade
 
-        if tradeType == "損益" {
-            if inputMode == "詳細入力" {
+        if tradeType == TradeType.profitLoss.rawValue {
+            if inputMode == InputMode.detailed.rawValue {
                 // 損益 + 詳細入力：購入金額と売却金額を保存
                 guard let purchase = Decimal(string: purchaseAmount),
                       let sale = Decimal(string: saleAmount) else { return }
@@ -660,7 +701,7 @@ struct AddTradeView: View {
                 trade = tradeRepository.createTrade(
                     stockName: stockName,
                     stockCode: stockCode.isEmpty ? nil : stockCode,
-                    tradeType: "損益",
+                    tradeType: TradeType.profitLoss.rawValue,
                     amount: purchase,
                     quantity: 0,
                     price: 0,
@@ -682,7 +723,7 @@ struct AddTradeView: View {
                 trade = tradeRepository.createTrade(
                     stockName: stockName,
                     stockCode: stockCode.isEmpty ? nil : stockCode,
-                    tradeType: "損益",
+                    tradeType: TradeType.profitLoss.rawValue,
                     amount: 0,
                     quantity: 0,
                     price: 0,

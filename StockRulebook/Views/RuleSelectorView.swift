@@ -125,7 +125,7 @@ struct RuleSelectorCard: View {
         Button(action: onTap) {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(rule.category ?? "その他")
+                    Text(NSLocalizedString(rule.category ?? "その他", comment: ""))
                         .font(.system(size: 12, weight: .medium))
                         .foregroundColor(.blue)
 

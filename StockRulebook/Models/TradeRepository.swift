@@ -8,6 +8,28 @@
 import CoreData
 import Foundation
 
+// MARK: - Trade Type Constants
+/// Trade type constants used for database storage and business logic.
+/// These values are stored in Core Data and should NOT be changed to maintain data integrity.
+/// For display purposes, use the `localizedName` property.
+struct TradeType {
+    /// Raw value stored in database (Japanese for backward compatibility)
+    let rawValue: String
+
+    /// Localized display name
+    var localizedName: String {
+        NSLocalizedString(rawValue, comment: "Trade type: \(rawValue)")
+    }
+
+    // Database constants (DO NOT CHANGE - these are stored in Core Data)
+    static let buy = TradeType(rawValue: "購入")
+    static let sell = TradeType(rawValue: "売却")
+    static let profitLoss = TradeType(rawValue: "損益")
+
+    /// All available trade types
+    static let allTypes = [buy, sell, profitLoss]
+}
+
 class TradeRepository: ObservableObject {
     private let viewContext: NSManagedObjectContext
 
@@ -84,9 +106,9 @@ class TradeRepository: ObservableObject {
         var total: Decimal = 0
 
         for trade in trades {
-            if trade.tradeType == "売却" {
+            if trade.tradeType == TradeType.sell.rawValue {
                 total += (trade.amount as Decimal? ?? 0)
-            } else if trade.tradeType == "購入" {
+            } else if trade.tradeType == TradeType.buy.rawValue {
                 // Check if purchase has sale info
                 if trade.saleDate != nil, let saleAmount = trade.saleAmount as Decimal?, saleAmount > 0 {
                     // Calculate profit from integrated sale info
@@ -111,12 +133,12 @@ class TradeRepository: ObservableObject {
         for trade in trades {
             var profit: Decimal = 0
 
-            if trade.tradeType == "損益" {
-                // 損益タイプ：saleAmountに損益が記録されている
+            if trade.tradeType == TradeType.profitLoss.rawValue {
+                // Profit/Loss type: profit/loss is recorded in saleAmount
                 profit = (trade.saleAmount as Decimal? ?? 0)
-            } else if trade.tradeType == "売却" {
+            } else if trade.tradeType == TradeType.sell.rawValue {
                 profit = (trade.amount as Decimal? ?? 0)
-            } else if trade.tradeType == "購入" {
+            } else if trade.tradeType == TradeType.buy.rawValue {
                 // Check if purchase has sale info
                 if trade.saleDate != nil, let saleAmount = trade.saleAmount as Decimal?, saleAmount > 0 {
                     // Calculate profit from integrated sale info
@@ -128,7 +150,7 @@ class TradeRepository: ObservableObject {
                 }
             }
 
-            // 違反ルールの場合、損益を反転
+            // For violated rules, reverse the profit/loss
             if violatedTrades.contains(trade) {
                 profit = -profit
             }
@@ -144,7 +166,7 @@ class TradeRepository: ObservableObject {
         var total: Decimal = 0
 
         for trade in trades {
-            if trade.tradeType == "購入" {
+            if trade.tradeType == TradeType.buy.rawValue {
                 total += (trade.amount as Decimal? ?? 0)
             }
         }
@@ -157,9 +179,9 @@ class TradeRepository: ObservableObject {
         var total: Decimal = 0
 
         for trade in trades {
-            if trade.tradeType == "売却" {
+            if trade.tradeType == TradeType.sell.rawValue {
                 total += (trade.amount as Decimal? ?? 0)
-            } else if trade.tradeType == "購入" && trade.saleDate != nil {
+            } else if trade.tradeType == TradeType.buy.rawValue && trade.saleDate != nil {
                 // Add integrated sale amount from purchase trade
                 total += (trade.saleAmount as Decimal? ?? 0)
             }
@@ -174,9 +196,9 @@ class TradeRepository: ObservableObject {
         var sellCount = 0
 
         for trade in trades {
-            if trade.tradeType == "購入" {
+            if trade.tradeType == TradeType.buy.rawValue {
                 buyCount += 1
-            } else if trade.tradeType == "売却" {
+            } else if trade.tradeType == TradeType.sell.rawValue {
                 sellCount += 1
             }
         }

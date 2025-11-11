@@ -19,25 +19,25 @@ struct OnboardingView: View {
     @Binding var isOnboardingComplete: Bool
 
     let investmentStyles = [
-        ("短期", "スイングトレード、デイトレード"),
-        ("中期", "数週間から数ヶ月保有"),
-        ("長期", "長期投資、バイ&ホールド"),
-        ("成長株", "高成長企業への投資"),
-        ("バリュー株", "割安株投資"),
-        ("高配当", "配当重視の投資")
+        (NSLocalizedString("短期", comment: ""), NSLocalizedString("スイングトレード、デイトレード", comment: "")),
+        (NSLocalizedString("中期", comment: ""), NSLocalizedString("数週間から数ヶ月保有", comment: "")),
+        (NSLocalizedString("長期", comment: ""), NSLocalizedString("長期投資、バイ&ホールド", comment: "")),
+        (NSLocalizedString("成長株", comment: ""), NSLocalizedString("高成長企業への投資", comment: "")),
+        (NSLocalizedString("バリュー株", comment: ""), NSLocalizedString("割安株投資", comment: "")),
+        (NSLocalizedString("高配当", comment: ""), NSLocalizedString("配当重視の投資", comment: ""))
     ]
 
     let recommendedPolicies = [
-        "損切りライン-10%",
-        "ポートフォリオ1銘柄10%以内",
-        "PER15倍以下",
-        "配当利回り4%以上",
-        "ゴールデンクロス",
-        "RSI30以下で買い",
-        "増収増益銘柄",
-        "自己資本比率50%以上",
-        "デッドクロス",
-        "トレーリングストップ"
+        NSLocalizedString("損切りライン-10%", comment: ""),
+        NSLocalizedString("ポートフォリオ1銘柄10%以内", comment: ""),
+        NSLocalizedString("PER15倍以下", comment: ""),
+        NSLocalizedString("配当利回り4%以上", comment: ""),
+        NSLocalizedString("ゴールデンクロス", comment: ""),
+        NSLocalizedString("RSI30以下で買い", comment: ""),
+        NSLocalizedString("増収増益銘柄", comment: ""),
+        NSLocalizedString("自己資本比率50%以上", comment: ""),
+        NSLocalizedString("デッドクロス", comment: ""),
+        NSLocalizedString("トレーリングストップ", comment: "")
     ]
 
     var body: some View {

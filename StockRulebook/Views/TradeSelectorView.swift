@@ -97,7 +97,7 @@ struct SelectableTradeCard: View {
         Button(action: onToggle) {
             HStack(spacing: 0) {
                 Rectangle()
-                    .fill(trade.tradeType == "購入" ? Color.blue.opacity(0.7) : Color.red.opacity(0.7))
+                    .fill(trade.tradeType == TradeType.buy.rawValue ? Color.blue.opacity(0.7) : Color.red.opacity(0.7))
                     .frame(width: 4)
 
                 HStack {
@@ -116,10 +116,10 @@ struct SelectableTradeCard: View {
                     Spacer()
 
                     VStack(alignment: .trailing, spacing: 6) {
-                        Text(trade.tradeType ?? "")
+                        Text(NSLocalizedString(trade.tradeType ?? "", comment: ""))
                             .font(.system(size: 13, weight: .medium))
                             .tracking(0.3)
-                            .foregroundColor(trade.tradeType == "購入" ? .blue.opacity(0.8) : .red.opacity(0.8))
+                            .foregroundColor(trade.tradeType == TradeType.buy.rawValue ? .blue.opacity(0.8) : .red.opacity(0.8))
 
                         if let amount = trade.amount as Decimal? {
                             Text("¥\(formatNumber(amount))")

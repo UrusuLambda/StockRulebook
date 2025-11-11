@@ -17,32 +17,32 @@ struct AddRuleView: View {
 
     @State private var title = ""
     @State private var ruleDescription = ""
-    @State private var category = "テクニカル分析"
-    @State private var ruleType = "考え方"
+    @State private var category = NSLocalizedString("テクニカル分析", comment: "")
+    @State private var ruleType = NSLocalizedString("考え方", comment: "")
     @State private var selectedTags: Set<String> = []
     @State private var showTagInput = false
     @State private var newTag = ""
     @State private var showCategorySelector = false
 
     let categories: [(name: String, icon: String)] = [
-        ("テクニカル分析", "chart.line.uptrend.xyaxis"),
-        ("ファンダメンタルズ", "building.columns"),
-        ("アノマリー", "sparkles"),
-        ("リスク管理", "shield.checkered"),
-        ("成長株", "chart.bar.xaxis.ascending.badge.clock"),
-        ("バリュー株", "tag"),
-        ("株主優待・配当", "gift"),
-        ("イベントドリブン", "calendar.badge.clock"),
-        ("セクター戦略", "square.grid.2x2"),
-        ("モメンタム", "flame"),
-        ("逆張り", "arrow.triangle.2.circlepath"),
-        ("スイングトレード", "waveform.path.ecg"),
-        ("長期投資", "clock.arrow.circlepath"),
-        ("小型株", "s.square"),
-        ("大型株", "l.square"),
-        ("テーマ株", "lightbulb.max"),
-        ("投資手法", "brain.head.profile"),
-        ("その他", "ellipsis.circle")
+        (NSLocalizedString("テクニカル分析", comment: ""), "chart.line.uptrend.xyaxis"),
+        (NSLocalizedString("ファンダメンタルズ", comment: ""), "building.columns"),
+        (NSLocalizedString("アノマリー", comment: ""), "sparkles"),
+        (NSLocalizedString("リスク管理", comment: ""), "shield.checkered"),
+        (NSLocalizedString("成長株", comment: ""), "chart.bar.xaxis.ascending.badge.clock"),
+        (NSLocalizedString("バリュー株", comment: ""), "tag"),
+        (NSLocalizedString("株主優待・配当", comment: ""), "gift"),
+        (NSLocalizedString("イベントドリブン", comment: ""), "calendar.badge.clock"),
+        (NSLocalizedString("セクター戦略", comment: ""), "square.grid.2x2"),
+        (NSLocalizedString("モメンタム", comment: ""), "flame"),
+        (NSLocalizedString("逆張り", comment: ""), "arrow.triangle.2.circlepath"),
+        (NSLocalizedString("スイングトレード", comment: ""), "waveform.path.ecg"),
+        (NSLocalizedString("長期投資", comment: ""), "clock.arrow.circlepath"),
+        (NSLocalizedString("小型株", comment: ""), "s.square"),
+        (NSLocalizedString("大型株", comment: ""), "l.square"),
+        (NSLocalizedString("テーマ株", comment: ""), "lightbulb.max"),
+        (NSLocalizedString("投資手法", comment: ""), "brain.head.profile"),
+        (NSLocalizedString("その他", comment: ""), "ellipsis.circle")
     ]
 
     var body: some View {

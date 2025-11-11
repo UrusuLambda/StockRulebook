@@ -25,6 +25,19 @@ enum Tab: String, CaseIterable {
             return "gearshape"
         }
     }
+
+    var localizedName: String {
+        switch self {
+        case .home:
+            return NSLocalizedString("ホーム", comment: "Home tab title")
+        case .rules:
+            return NSLocalizedString("ルール", comment: "Rules tab title")
+        case .records:
+            return NSLocalizedString("記録", comment: "Records tab title")
+        case .settings:
+            return NSLocalizedString("設定", comment: "Settings tab title")
+        }
+    }
 }
 
 struct CustomTabBar: View {

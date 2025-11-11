@@ -16,23 +16,24 @@ enum NotificationType: String, CaseIterable {
     case diaryReminder = "日記記録の促し"
 
     var localizedName: String {
-        return NSLocalizedString(self.rawValue, comment: "")
+        // Returns localized string using rawValue as key
+        return NSLocalizedString(self.rawValue, comment: "Notification type name")
     }
 
     var defaultMessage: String {
         switch self {
         case .dailyRules:
-            return NSLocalizedString("今日の掟を確認しましょう", comment: "")
+            return NSLocalizedString("今日の掟を確認しましょう", comment: "Default notification message for daily rules")
         case .monthlyFocus:
-            return NSLocalizedString("今月の方針を確認しましょう", comment: "")
+            return NSLocalizedString("今月の方針を確認しましょう", comment: "Default notification message for monthly focus")
         case .marketSituation:
-            return NSLocalizedString("市況認識を更新しましょう", comment: "")
+            return NSLocalizedString("市況認識を更新しましょう", comment: "Default notification message for market situation")
         case .failedRules:
-            return NSLocalizedString("失敗から学びましょう", comment: "")
+            return NSLocalizedString("失敗から学びましょう", comment: "Default notification message for failed rules review")
         case .tradeReminder:
-            return NSLocalizedString("今日の取引を記録しましょう", comment: "")
+            return NSLocalizedString("今日の取引を記録しましょう", comment: "Default notification message for trade reminder")
         case .diaryReminder:
-            return NSLocalizedString("今日の振り返りを記録しましょう", comment: "")
+            return NSLocalizedString("今日の振り返りを記録しましょう", comment: "Default notification message for diary reminder")
         }
     }
 
@@ -61,7 +62,8 @@ enum NotificationFrequency: String, CaseIterable {
     case monthly = "毎月"
 
     var localizedName: String {
-        return NSLocalizedString(self.rawValue, comment: "")
+        // Returns localized string using rawValue as key
+        return NSLocalizedString(self.rawValue, comment: "Notification frequency")
     }
 }
 

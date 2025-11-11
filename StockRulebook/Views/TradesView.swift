@@ -83,9 +83,14 @@ struct TradesView: View {
 struct StylishTradeCard: View {
     let trade: Trade
 
+    // Trade type constants
+    private let tradeTypeBuy = TradeType.buy.rawValue
+    private let tradeTypeSell = TradeType.sell.rawValue
+    private let tradeTypeProfitLoss = TradeType.profitLoss.rawValue
+
     private var displayType: String {
         if trade.saleDate != nil || (trade.saleAmount as Decimal? ?? 0) > 0 {
-            return "損益"
+            return NSLocalizedString("損益", comment: "")
         }
         return trade.tradeType ?? ""
     }
@@ -94,7 +99,7 @@ struct StylishTradeCard: View {
         if trade.saleDate != nil || (trade.saleAmount as Decimal? ?? 0) > 0 {
             return Color.green
         }
-        return trade.tradeType == "購入" ? Color.blue : Color.red
+        return trade.tradeType == tradeTypeBuy ? Color.blue : Color.red
     }
 
     var body: some View {

@@ -41,6 +41,11 @@ struct RecordsView: View {
     @State private var sortOption: SortOption = .dateDesc
     @State private var expandedMonths: Set<String> = []
     @StateObject private var interstitialAd = Interstitial()
+
+    // Trade type constants
+    private let tradeTypeBuy = TradeType.buy.rawValue
+    private let tradeTypeSell = TradeType.sell.rawValue
+    private let tradeTypeProfitLoss = TradeType.profitLoss.rawValue
     
     var body: some View {
         ZStack {
@@ -406,19 +411,24 @@ struct RecordItem: Identifiable {
 
 struct RecordCard: View {
     let record: RecordItem
-    
+
+    // Trade type constants
+    private let tradeTypeBuy = TradeType.buy.rawValue
+    private let tradeTypeSell = TradeType.sell.rawValue
+    private let tradeTypeProfitLoss = TradeType.profitLoss.rawValue
+
     var profitLossInfo: (profitLoss: Decimal, hasProfit: Bool)? {
         if record.type == .trade,
            let trade = record.trade {
 
             // 損益タイプの場合
-            if trade.tradeType == "損益",
+            if trade.tradeType == tradeTypeProfitLoss,
                let saleAmount = trade.saleAmount as Decimal? {
                 return (saleAmount, saleAmount >= 0)
             }
 
             // 購入タイプで売却情報がある場合
-            if trade.tradeType == "購入",
+            if trade.tradeType == tradeTypeBuy,
                trade.saleDate != nil,
                let buyAmount = trade.amount as Decimal?,
                let saleAmount = trade.saleAmount as Decimal? {
@@ -428,11 +438,11 @@ struct RecordCard: View {
         }
         return nil
     }
-    
+
     var isProfitLossTrade: Bool {
         if record.type == .trade,
            let trade = record.trade {
-            return trade.tradeType == "損益" || trade.saleDate != nil || (trade.saleAmount as Decimal? ?? 0) > 0
+            return trade.tradeType == tradeTypeProfitLoss || trade.saleDate != nil || (trade.saleAmount as Decimal? ?? 0) > 0
         }
         return false
     }
@@ -504,7 +514,7 @@ struct RecordCard: View {
                                 .foregroundColor(.black.opacity(0.9))
                                 .tracking(0.3)
                             
-                            if trade.tradeType == "購入" && trade.saleDate != nil {
+                            if trade.tradeType == tradeTypeBuy && trade.saleDate != nil {
                                 Text(NSLocalizedString("売却済み", comment: ""))
                                     .font(.system(size: 9, weight: .black))
                                     .foregroundColor(.white)
@@ -576,9 +586,9 @@ struct RecordCard: View {
                         } else {
                             // No profit/loss - show standard trade type and amount
                             HStack(alignment: .bottom, spacing: 8) {
-                                Text(trade.tradeType ?? "")
+                                Text(NSLocalizedString(trade.tradeType ?? "", comment: ""))
                                     .font(.system(size: 12, weight: .semibold))
-                                    .foregroundColor(trade.tradeType == "購入" ? .blue.opacity(0.7) : .red.opacity(0.7))
+                                    .foregroundColor(trade.tradeType == tradeTypeBuy ? .blue.opacity(0.7) : .red.opacity(0.7))
                                 
                                 Spacer()
                                 
@@ -729,10 +739,15 @@ struct TradeDetailView: View {
 
     let trade: Trade
 
+    // Trade type constants
+    private let tradeTypeBuy = TradeType.buy.rawValue
+    private let tradeTypeSell = TradeType.sell.rawValue
+    private let tradeTypeProfitLoss = TradeType.profitLoss.rawValue
+
     @State private var isEditing = false
     @State private var stockName = ""
     @State private var stockCode = ""
-    @State private var tradeType = "購入"
+    @State private var tradeType: String
     @State private var quantity = ""
     @State private var price = ""
     @State private var currentPrice = ""
@@ -753,6 +768,11 @@ struct TradeDetailView: View {
     @State private var violatedRules: Set<RulePolicy> = []
     @State private var showRuleSelector = false
     @State private var showViolationSelector = false
+
+    init(trade: Trade) {
+        self.trade = trade
+        _tradeType = State(initialValue: TradeType.buy.rawValue)
+    }
 
     var headerView: some View {
         HStack {
@@ -835,9 +855,9 @@ struct TradeDetailView: View {
                     .tracking(0.5)
                 
                 HStack(spacing: 12) {
-                    ForEach(["損益", "購入", "売却"], id: \.self) { type in
+                    ForEach([tradeTypeProfitLoss, tradeTypeBuy, tradeTypeSell], id: \.self) { type in
                         Button(action: { tradeType = type }) {
-                            Text(type)
+                            Text(NSLocalizedString(type, comment: "Trade type"))
                                 .font(.system(size: 15, weight: .medium))
                                 .foregroundColor(tradeType == type ? .white : .gray.opacity(0.7))
                                 .tracking(0.3)
@@ -862,7 +882,7 @@ struct TradeDetailView: View {
                 }
             }
 
-            if tradeType != "損益" {
+            if tradeType != tradeTypeProfitLoss {
                 HStack(spacing: 12) {
                     StylishTextField(
                         label: NSLocalizedString("数量", comment: ""),
@@ -1017,7 +1037,7 @@ struct TradeDetailView: View {
                 }
             }
             
-            if tradeType == "購入" {
+            if tradeType == tradeTypeBuy {
                 VStack(alignment: .leading, spacing: 16) {
                     Rectangle()
                         .fill(Color.gray.opacity(0.1))
@@ -1090,10 +1110,10 @@ struct TradeDetailView: View {
                                 DetailRow(
                                     label: NSLocalizedString("取引種別", comment: ""),
                                     value: trade.tradeType ?? "",
-                                    valueColor: trade.tradeType == "購入" ? .blue : (trade.tradeType == "損益" ? .green : .red)
+                                    valueColor: trade.tradeType == tradeTypeBuy ? .blue : (trade.tradeType == tradeTypeProfitLoss ? .green : .red)
                                 )
 
-                                if trade.tradeType != "損益" {
+                                if trade.tradeType != tradeTypeProfitLoss {
                                     DetailRow(
                                         label: NSLocalizedString("数量", comment: ""),
                                         value: "\(trade.quantity)" + NSLocalizedString("株", comment: "")
@@ -1121,11 +1141,11 @@ struct TradeDetailView: View {
                                     )
                                 }
 
-                                if trade.tradeType != "損益",
+                                if trade.tradeType != tradeTypeProfitLoss,
                                    let currentPriceDecimal = Decimal(string: currentPrice), currentPriceDecimal > 0 {
                                     let profitLoss = (currentPriceDecimal - (trade.price as Decimal? ?? 0)) * Decimal(trade.quantity)
                                     DetailRow(
-                                        label: trade.tradeType == "購入" ? NSLocalizedString("含み損益", comment: "") : NSLocalizedString("実現損益", comment: ""),
+                                        label: trade.tradeType == tradeTypeBuy ? NSLocalizedString("含み損益", comment: "") : NSLocalizedString("実現損益", comment: ""),
                                         value: "\(profitLoss >= 0 ? "+" : "")¥\(formatNumber(abs(profitLoss)))",
                                         valueColor: profitLoss >= 0 ? .green : .red,
                                         isLarge: true
@@ -1184,7 +1204,7 @@ struct TradeDetailView: View {
                                 }
 
                                 // Sale info section for purchase trades
-                                if trade.tradeType == "購入" && trade.saleDate != nil {
+                                if trade.tradeType == tradeTypeBuy && trade.saleDate != nil {
                                     Rectangle()
                                         .fill(Color.gray.opacity(0.1))
                                         .frame(height: 1)
@@ -1258,7 +1278,7 @@ struct TradeDetailView: View {
                                 // Pairing section
                                 VStack(alignment: .leading, spacing: 12) {
                                     HStack {
-                                        Text(trade.tradeType == "購入" ? NSLocalizedString("売却取引", comment: "") : NSLocalizedString("購入取引", comment: ""))
+                                        Text(trade.tradeType == tradeTypeBuy ? NSLocalizedString("売却取引", comment: "") : NSLocalizedString("購入取引", comment: ""))
                                             .font(.system(size: 13, weight: .medium))
                                             .foregroundColor(.gray.opacity(0.7))
                                             .tracking(0.5)
@@ -1282,7 +1302,7 @@ struct TradeDetailView: View {
                                     if let paired = trade.pairedTrade {
                                         HStack(spacing: 0) {
                                             Rectangle()
-                                                .fill(paired.tradeType == "購入" ? Color.blue.opacity(0.7) : Color.red.opacity(0.7))
+                                                .fill(paired.tradeType == tradeTypeBuy ? Color.blue.opacity(0.7) : Color.red.opacity(0.7))
                                                 .frame(width: 4)
 
                                             HStack {
@@ -1304,7 +1324,7 @@ struct TradeDetailView: View {
                                                     Text(paired.tradeType ?? "")
                                                         .font(.system(size: 13, weight: .medium))
                                                         .tracking(0.3)
-                                                        .foregroundColor(paired.tradeType == "購入" ? .blue.opacity(0.8) : .red.opacity(0.8))
+                                                        .foregroundColor(paired.tradeType == tradeTypeBuy ? .blue.opacity(0.8) : .red.opacity(0.8))
 
                                                     if let amount = paired.amount as Decimal? {
                                                         Text("¥\(formatNumber(amount))")
@@ -1334,8 +1354,8 @@ struct TradeDetailView: View {
                                         )
 
                                         // Profit/Loss calculation for paired trades
-                                        let buyTrade = trade.tradeType == "購入" ? trade : paired
-                                        let sellTrade = trade.tradeType == "売却" ? trade : paired
+                                        let buyTrade = trade.tradeType == tradeTypeBuy ? trade : paired
+                                        let sellTrade = trade.tradeType == tradeTypeSell ? trade : paired
                                         if let buyAmount = buyTrade.amount as Decimal?,
                                            let sellAmount = sellTrade.amount as Decimal? {
                                             let profitLoss = buyTrade.isShortSale ? (buyAmount - sellAmount) : (sellAmount - buyAmount)
@@ -1381,7 +1401,7 @@ struct TradeDetailView: View {
                                 }
 
                                 // Sale button for purchase trades without sale info (not for 損益 type)
-                                if trade.tradeType == "購入" && trade.saleDate == nil && !isEditing {
+                                if trade.tradeType == tradeTypeBuy && trade.saleDate == nil && !isEditing {
                                     Rectangle()
                                         .fill(Color.gray.opacity(0.1))
                                         .frame(height: 1)
@@ -1472,7 +1492,7 @@ struct TradeDetailView: View {
     private func loadTradeData() {
         stockName = trade.stockName ?? ""
         stockCode = trade.stockCode ?? ""
-        tradeType = trade.tradeType ?? "購入"
+        tradeType = trade.tradeType ?? tradeTypeBuy
         quantity = "\(trade.quantity)"
         price = "\(trade.price ?? 0)"
         currentPrice = trade.currentPrice != nil && (trade.currentPrice as Decimal? ?? 0) > 0 ? "\(trade.currentPrice ?? 0)" : ""
@@ -1482,10 +1502,10 @@ struct TradeDetailView: View {
         selectedRules = Set(trade.appliedRulesArray)
         violatedRules = Set(trade.violatedRulesArray)
 
-        if trade.tradeType == "損益" {
+        if trade.tradeType == tradeTypeProfitLoss {
             // 損益タイプの場合、saleAmountに損益額が入っている
             salePrice = trade.saleAmount != nil && (trade.saleAmount as Decimal? ?? 0) != 0 ? "\(trade.saleAmount ?? 0)" : ""
-        } else if trade.tradeType == "購入" {
+        } else if trade.tradeType == tradeTypeBuy {
             hasSaleInfo = trade.saleDate != nil
             saleDate = trade.saleDate
             salePrice = trade.salePrice != nil && (trade.salePrice as Decimal? ?? 0) > 0 ? "\(trade.salePrice ?? 0)" : ""
@@ -1503,7 +1523,7 @@ struct TradeDetailView: View {
         trade.stockCode = stockCode.isEmpty ? nil : stockCode
         trade.tradeType = tradeType
 
-        if tradeType == "損益" {
+        if tradeType == tradeTypeProfitLoss {
             // 損益タイプの場合
             trade.quantity = 0
             trade.price = 0
@@ -1562,7 +1582,7 @@ struct TradeDetailView: View {
         }
 
         // Save sale info if exists
-        if tradeType == "購入" {
+        if tradeType == tradeTypeBuy {
             if hasSaleInfo {
                 trade.saleDate = saleDate
                 if let saleQty = Int32(saleQuantity), let salePrc = Decimal(string: salePrice) {
@@ -1626,6 +1646,10 @@ struct TradePairSelectorView: View {
 
     let trade: Trade
 
+    // Trade type constants
+    private let tradeTypeBuy = TradeType.buy.rawValue
+    private let tradeTypeSell = TradeType.sell.rawValue
+
     @State private var availableTrades: [Trade] = []
 
     var body: some View {
@@ -1639,7 +1663,7 @@ struct TradePairSelectorView: View {
 
                 Spacer()
 
-                Text(trade.tradeType == "購入" ? NSLocalizedString("売却取引を選択", comment: "") : NSLocalizedString("購入取引を選択", comment: ""))
+                Text(trade.tradeType == tradeTypeBuy ? NSLocalizedString("売却取引を選択", comment: "") : NSLocalizedString("購入取引を選択", comment: ""))
                     .font(.system(size: 18, weight: .semibold))
                     .tracking(0.5)
 
@@ -1663,7 +1687,7 @@ struct TradePairSelectorView: View {
                         .font(.system(size: 56, weight: .thin))
                         .foregroundColor(.gray.opacity(0.2))
 
-                    Text(trade.tradeType == "購入" ? NSLocalizedString("売却取引がありません", comment: "") : NSLocalizedString("購入取引がありません", comment: ""))
+                    Text(trade.tradeType == tradeTypeBuy ? NSLocalizedString("売却取引がありません", comment: "") : NSLocalizedString("購入取引がありません", comment: ""))
                         .font(.system(size: 16, weight: .medium))
                         .tracking(0.3)
                         .foregroundColor(.gray.opacity(0.6))
@@ -1681,7 +1705,7 @@ struct TradePairSelectorView: View {
                             }) {
                                 HStack(spacing: 0) {
                                     Rectangle()
-                                        .fill(availableTrade.tradeType == "購入" ? Color.blue.opacity(0.7) : Color.red.opacity(0.7))
+                                        .fill(availableTrade.tradeType == tradeTypeBuy ? Color.blue.opacity(0.7) : Color.red.opacity(0.7))
                                         .frame(width: 4)
 
                                     HStack {
@@ -1703,7 +1727,7 @@ struct TradePairSelectorView: View {
                                             Text(availableTrade.tradeType ?? "")
                                                 .font(.system(size: 13, weight: .medium))
                                                 .tracking(0.3)
-                                                .foregroundColor(availableTrade.tradeType == "購入" ? .blue.opacity(0.8) : .red.opacity(0.8))
+                                                .foregroundColor(availableTrade.tradeType == tradeTypeBuy ? .blue.opacity(0.8) : .red.opacity(0.8))
 
                                             if let amount = availableTrade.amount as Decimal? {
                                                 Text("¥\(formatNumber(amount))")
@@ -1739,7 +1763,7 @@ struct TradePairSelectorView: View {
 
     private func loadAvailableTrades() {
         let allTrades = tradeRepository.fetchAllTrades()
-        let targetType = trade.tradeType == "購入" ? "売却" : "購入"
+        let targetType = trade.tradeType == tradeTypeBuy ? tradeTypeSell : tradeTypeBuy
 
         availableTrades = allTrades.filter { $0.tradeType == targetType && $0.pairedTrade == nil && $0.id != trade.id }
     }

@@ -54,7 +54,7 @@ class NotificationManager: ObservableObject {
         guard let type = schedule.notificationType else { return }
 
         let content = UNMutableNotificationContent()
-        content.title = type.rawValue
+        content.title = type.localizedName
         content.body = schedule.customMessage ?? type.defaultMessage
         content.sound = .default
 
